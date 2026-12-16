@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '../hooks/useAppTheme';
-import { hairline, radius, spacing } from '../theme/tokens';
+import { getElevation, hairline, radius, spacing } from '../theme/tokens';
 import { typography } from '../theme/typography';
 import { Button } from './Button';
 
@@ -26,7 +26,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   onConfirm,
   onCancel,
 }) => {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
 
   return (
     <Modal
@@ -44,9 +44,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         <View
           style={[
             styles.card,
+            getElevation('floating', isDark),
             {
               backgroundColor: colors.surfaceElevated,
               borderColor: colors.border,
+              borderRadius: radius.xl,
             },
           ]}
         >

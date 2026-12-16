@@ -1,12 +1,5 @@
-import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import { useAppTheme } from '../hooks/useAppTheme';
-import { motion, radius } from '../theme/tokens';
+import React from 'react';
+import { AnimatedProgress } from './v2/AnimatedProgress';
 
 interface ProgressBarProps {
   ratio: number; // 0..1
@@ -17,51 +10,5 @@ interface ProgressBarProps {
 export const ProgressBar: React.FC<ProgressBarProps> = ({
   ratio,
   color,
-  height = 7,
-}) => {
-  const { colors } = useAppTheme();
-  const clamped = Math.min(1, Math.max(0, ratio));
-  const progress = useSharedValue(clamped);
-
-  useEffect(() => {
-    progress.value = withTiming(clamped, { duration: motion.slow });
-  }, [clamped, progress]);
-
-  const fillStyle = useAnimatedStyle(() => ({
-    width: `${progress.value * 100}%`,
-  }));
-
-  return (
-    <View
-      style={[
-        styles.track,
-        {
-          height,
-          backgroundColor: colors.surfaceSubtle,
-        },
-      ]}
-    >
-      <Animated.View
-        style={[
-          styles.fill,
-          {
-            height,
-            backgroundColor: color ?? colors.accent,
-          },
-          fillStyle,
-        ]}
-      />
-    </View>
-  );
-};
-
-const styles = StyleSheet.create({
-  track: {
-    width: '100%',
-    borderRadius: radius.pill,
-    overflow: 'hidden',
-  },
-  fill: {
-    borderRadius: radius.pill,
-  },
-});
+  height = 8,
+}) => <AnimatedProgress ratio={ratio} color={color} height={height} />;

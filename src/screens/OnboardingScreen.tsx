@@ -4,7 +4,6 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
-  Globe,
   Grid3x3,
   Moon,
   Shield,
@@ -17,6 +16,7 @@ import { Button } from '../components/Button';
 import { TextField } from '../components/TextField';
 import { DatePickerField } from '../components/DatePickerField';
 import { ProgressBar } from '../components/ProgressBar';
+import { FloatingIllustration } from '../components/v2';
 import { useAppTheme } from '../hooks/useAppTheme';
 import { useUIStore } from '../services/uiStore';
 import { AppLanguage, ThemePreference } from '../types/domain';
@@ -191,22 +191,12 @@ export const OnboardingScreen: React.FC<Props> = ({ navigation }) => {
         ) : null}
       </View>
 
-      <ProgressBar ratio={step / TOTAL_STEPS} height={3} />
+      <ProgressBar ratio={step / TOTAL_STEPS} height={6} />
 
       {/* STEP 1: LANGUAGE SELECTION */}
       {step === 1 ? (
         <View style={styles.stepBody}>
-          <View
-            style={[
-              styles.editorialMark,
-              {
-                backgroundColor: colors.accentSoft,
-                borderColor: colors.border,
-              },
-            ]}
-          >
-            <Globe size={28} color={colors.accent} strokeWidth={1.75} />
-          </View>
+          <FloatingIllustration name="hourglass" size={88} amplitude={4} />
 
           <Text
             style={[

@@ -28,9 +28,22 @@ import {
   useUIStore,
 } from '../../services/uiStore';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { Illustration3DName } from '../../components/Illustration3D';
+import { FloatingIllustration } from '../../components/v2/FloatingIllustration';
 import { SeasonalArtwork } from './SeasonalArtwork';
-import { radius, spacing } from '../../theme/tokens';
+import { getElevation, radius, spacing } from '../../theme/tokens';
 import { typography } from '../../theme/typography';
+import { SeasonalThemeId } from '../../types/domain';
+
+const SEASONAL_3D_OBJECT: Partial<Record<SeasonalThemeId, Illustration3DName>> = {
+  'lunar-new-year': 'tet_envelope',
+  christmas: 'christmas_tree',
+  halloween: 'halloween_pumpkin',
+  summer: 'summer_sun',
+  'mid-autumn': 'midautumn_moon',
+  birthday: 'trophy',
+  'new-year': 'hourglass',
+};
 
 interface SeasonalHeaderDecorProps {
   onOpenSettings: () => void;
@@ -111,7 +124,7 @@ export const SeasonalHeaderDecor: React.FC<SeasonalHeaderDecorProps> = ({
   onShareSeasonal,
 }) => {
   const { t } = useTranslation();
-  const { activeSeasonalTheme, seasonalTokens } = useAppTheme();
+  const { activeSeasonalTheme, seasonalTokens, isDark } = useAppTheme();
   const isFocused = useIsFocused();
   const rawSeasonal = useUIStore(state => state.seasonal);
   const updateSeasonal = useUIStore(state => state.updateSeasonal);
@@ -179,11 +192,15 @@ export const SeasonalHeaderDecor: React.FC<SeasonalHeaderDecorProps> = ({
     return null;
   }
 
+  const cardShadow = getElevation('lg', isDark, seasonalTokens.bannerBg);
+  const seasonal3D = SEASONAL_3D_OBJECT[activeSeasonalTheme.id];
+
   return (
     <>
       <Animated.View
         key={activeSeasonalTheme.id}
         entering={reduceMotion ? undefined : FadeIn.duration(420)}
+        style={[styles.shadowWrap, cardShadow]}
       >
         <Pressable
           onLongPress={() => setHideDialogOpen(true)}
@@ -195,7 +212,10 @@ export const SeasonalHeaderDecor: React.FC<SeasonalHeaderDecorProps> = ({
             },
           ]}
         >
-          {/* Right 35% Artwork & confined ambient particles (overflow: hidden) */}
+          {/* Ambient radial glow inside banner */}
+          <View pointerEvents="none" style={styles.glowOrb} />
+
+          {/* Right 35% Artwork & 3D Seasonal Object (overflow: hidden) */}
           <View pointerEvents="none" style={styles.rightArtLayer}>
             {BANNER_AMBIENT_DOTS.map(dot => (
               <BannerMiniParticle
@@ -208,13 +228,23 @@ export const SeasonalHeaderDecor: React.FC<SeasonalHeaderDecorProps> = ({
                 active={shouldAnimate}
               />
             ))}
-            <Animated.View style={artAnimStyle}>
-              <SeasonalArtwork
-                themeId={activeSeasonalTheme.id}
-                width={132}
-                height={132}
+            {seasonal3D ? (
+              <FloatingIllustration
+                name={seasonal3D}
+                size={94}
+                amplitude={4}
+                duration={2800}
+                style={styles.seasonal3DWrap}
               />
-            </Animated.View>
+            ) : (
+              <Animated.View style={artAnimStyle}>
+                <SeasonalArtwork
+                  themeId={activeSeasonalTheme.id}
+                  width={132}
+                  height={132}
+                />
+              </Animated.View>
+            )}
           </View>
 
           {/* Left 68% Content — guaranteed readable & never overlapped */}
@@ -305,13 +335,30 @@ export const SeasonalHeaderDecor: React.FC<SeasonalHeaderDecorProps> = ({
 };
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: radius.lg,
-    padding: spacing.lg,
+  shadowWrap: {
+    borderRadius: radius.xl,
     marginBottom: spacing.lg,
+  },
+  card: {
+    borderRadius: radius.xl,
+    padding: spacing.lg,
     overflow: 'hidden',
-    minHeight: 148,
+    minHeight: 156,
     justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+  },
+  glowOrb: {
+    position: 'absolute',
+    width: 170,
+    height: 170,
+    borderRadius: 85,
+    top: -36,
+    right: -24,
+    backgroundColor: 'rgba(255, 255, 255, 0.14)',
+  },
+  seasonal3DWrap: {
+    marginRight: 10,
   },
   rightArtLayer: {
     position: 'absolute',

@@ -280,7 +280,7 @@ export const ShareCardPreview: React.FC<ShareCardPreviewProps> = ({
                   style={[styles.legendDot, { backgroundColor: palette.text }]}
                 />
                 <Text style={[styles.legendText, { color: palette.muted }]}>
-                  {t('dashboard.legend.lived')}
+                  {t('dashboard.legendLived')}
                 </Text>
               </View>
               <View style={styles.legendItem}>
@@ -291,7 +291,7 @@ export const ShareCardPreview: React.FC<ShareCardPreviewProps> = ({
                   ]}
                 />
                 <Text style={[styles.legendText, { color: palette.muted }]}>
-                  {t('dashboard.legend.current')}
+                  {t('dashboard.legendCurrent')}
                 </Text>
               </View>
               <View style={styles.legendItem}>
@@ -302,7 +302,7 @@ export const ShareCardPreview: React.FC<ShareCardPreviewProps> = ({
                   ]}
                 />
                 <Text style={[styles.legendText, { color: palette.muted }]}>
-                  {t('dashboard.legend.future')}
+                  {t('dashboard.legendFuture')}
                 </Text>
               </View>
             </View>

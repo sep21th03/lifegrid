@@ -1,3 +1,5 @@
+import { Platform, ViewStyle } from 'react-native';
+
 export const spacing = {
   xxs: 4,
   xs: 8,
@@ -11,10 +13,11 @@ export const spacing = {
 
 export const radius = {
   none: 0,
-  xs: 6,
-  sm: 10,
-  md: 14,
-  lg: 20,
+  xs: 10,
+  sm: 14,
+  md: 20,
+  lg: 24,
+  xl: 28,
   pill: 999,
 } as const;
 
@@ -25,47 +28,99 @@ export const touchTarget = {
   comfortable: 48,
 } as const;
 
+export type ElevationLevel = 'none' | 'sm' | 'md' | 'lg' | 'hero' | 'floating';
+
+export function getElevation(
+  level: ElevationLevel,
+  isDark: boolean,
+  tintColor?: string,
+): ViewStyle {
+  if (level === 'none') {
+    return {};
+  }
+
+  const shadowColor = tintColor ?? (isDark ? '#000000' : '#0F172A');
+
+  const presets: Record<
+    Exclude<ElevationLevel, 'none'>,
+    {
+      y: number;
+      blur: number;
+      opacityLight: number;
+      opacityDark: number;
+      androidElev: number;
+    }
+  > = {
+    sm: { y: 4, blur: 10, opacityLight: 0.06, opacityDark: 0.28, androidElev: 3 },
+    md: { y: 8, blur: 18, opacityLight: 0.08, opacityDark: 0.36, androidElev: 6 },
+    lg: { y: 12, blur: 24, opacityLight: 0.12, opacityDark: 0.44, androidElev: 10 },
+    hero: { y: 16, blur: 28, opacityLight: 0.22, opacityDark: 0.52, androidElev: 14 },
+    floating: { y: 14, blur: 26, opacityLight: 0.14, opacityDark: 0.48, androidElev: 12 },
+  };
+
+  const p = presets[level];
+
+  return Platform.select<ViewStyle>({
+    ios: {
+      shadowColor,
+      shadowOffset: { width: 0, height: p.y },
+      shadowOpacity: isDark ? p.opacityDark : p.opacityLight,
+      shadowRadius: p.blur,
+    },
+    android: {
+      elevation: p.androidElev,
+      shadowColor,
+    },
+    default: {},
+  }) as ViewStyle;
+}
+
 export const motion = {
-  fast: 160,
-  normal: 240,
-  slow: 360,
+  fast: 150,
+  normal: 260,
+  slow: 420,
   spring: {
-    damping: 22,
-    stiffness: 220,
-    mass: 0.9,
+    damping: 18,
+    stiffness: 240,
+    mass: 0.85,
+  },
+  pressSpring: {
+    damping: 20,
+    stiffness: 380,
+    mass: 0.6,
   },
 } as const;
 
 export const categoryColors = {
-  childhood: '#FB923C', // Bright Tangerine
-  school: '#0EA5E9', // Sky Blue
-  university: '#6366F1', // Electric Indigo
-  career: '#10B981', // Fresh Emerald
-  family: '#F43F5E', // Vibrant Rose
-  travel: '#06B6D4', // Bright Cyan
-  achievement: '#F59E0B', // Sunny Amber
-  custom: '#8B5CF6', // Modern Violet
+  childhood: '#F97316',
+  school: '#0284C7',
+  university: '#4F46E5',
+  career: '#059669',
+  family: '#E11D48',
+  travel: '#0891B2',
+  achievement: '#D97706',
+  custom: '#7C3AED',
 } as const;
 
 export const milestoneSwatches = [
-  '#2563EB', // Cobalt Blue
-  '#10B981', // Fresh Emerald
-  '#F97316', // Vibrant Coral
-  '#0EA5E9', // Sky Blue
-  '#8B5CF6', // Modern Violet
-  '#F43F5E', // Rose Pink
-  '#F59E0B', // Sunny Amber
-  '#06B6D4', // Bright Teal
+  '#2563EB',
+  '#059669',
+  '#EA580C',
+  '#0284C7',
+  '#7C3AED',
+  '#E11D48',
+  '#D97706',
+  '#0891B2',
 ] as const;
 
 export const goalCategoryColors = {
-  health: '#10B981',
-  finance: '#0EA5E9',
+  health: '#059669',
+  finance: '#0284C7',
   career: '#2563EB',
-  learning: '#6366F1',
-  family: '#F43F5E',
-  experience: '#F97316',
-  growth: '#8B5CF6',
+  learning: '#4F46E5',
+  family: '#E11D48',
+  experience: '#EA580C',
+  growth: '#7C3AED',
 } as const;
 
 export const pixelMoodColors = {

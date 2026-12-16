@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Modal,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -13,14 +15,10 @@ import {
   ArrowUpRight,
   BookOpen,
   Calendar,
-  Compass,
-  Grid2x2,
-  Hourglass,
   Plus,
   Share2,
   SlidersHorizontal,
-  Sparkles,
-  Target,
+  X,
 } from 'lucide-react-native';
 import { RootStackParamList } from '../navigation/types';
 import { ScreenContainer } from '../components/ScreenContainer';
@@ -33,6 +31,12 @@ import { Button } from '../components/Button';
 import { Badge } from '../components/Badge';
 import { AppSwitch } from '../components/AppSwitch';
 import { MilestoneIcon } from '../components/CategoryIcon';
+import {
+  BentoCard,
+  HeroCard,
+  PremiumCard,
+} from '../components/v2';
+import { Illustration3D } from '../components/Illustration3D';
 import { LifeGridCanvas } from '../features/lifeGrid/LifeGridCanvas';
 import { LifeGridLegend } from '../features/lifeGrid/LifeGridLegend';
 import { UpcomingEventsSection } from '../features/planner/UpcomingEventsSection';
@@ -94,6 +98,7 @@ export const LifeDashboardScreen: React.FC = () => {
   const toggleHeroMetricMode = useUIStore(state => state.toggleHeroMetricMode);
 
   const [displaySheetOpen, setDisplaySheetOpen] = useState(false);
+  const [fullScreenGridOpen, setFullScreenGridOpen] = useState(false);
   const [previewCell, setPreviewCell] = useState<GridCellSelection | null>(null);
 
   const todayISO = toISODate(new Date());
@@ -270,90 +275,38 @@ export const LifeDashboardScreen: React.FC = () => {
         onDismiss={dismissBanner}
       />
 
-      {/* Daily Reflection Check-In ("How was your day?") */}
-      <DailyCheckInCard />
-
-      {/* Hero Section */}
-      <View
-        style={[
-          styles.heroCard,
-          { backgroundColor: colors.surface, borderColor: colors.border },
-        ]}
-      >
-        <View style={styles.heroMetricsRow}>
-          <View style={styles.heroMetricBlock}>
-            <Text style={[typography.label, { color: colors.textTertiary }]}>
-              {t('dashboard.currentAge')}
-            </Text>
-            <Text
-              numberOfLines={1}
-              adjustsFontSizeToFit
-              style={[
-                typography.titleLarge,
-                styles.ageDisplayText,
-                { color: colors.textPrimary },
-              ]}
-            >
-              {t('common.ageYearsMonths', {
-                years: summary.currentAgeYears,
-                months: summary.currentAgeMonthsRemainder,
-              })}
-            </Text>
-          </View>
-
-          <View
-            style={[styles.heroDivider, { backgroundColor: colors.border }]}
-          />
-
-          <Pressable
-            accessibilityRole="button"
-            onPress={toggleHeroMetricMode}
-            style={styles.heroMetricBlock}
-          >
-            <Text style={[typography.label, { color: colors.textTertiary }]}>
-              {heroMetricMode === 'weeks'
-                ? t('dashboard.weeksLived')
-                : t('dashboard.daysLived')}
-            </Text>
-            <Text
-              style={[typography.displayNumber, { color: colors.textPrimary }]}
-            >
-              {(heroMetricMode === 'weeks'
-                ? summary.weeksLived
-                : summary.daysLived
-              ).toLocaleString()}
-            </Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.heroProgressWrap}>
-          <View style={styles.heroProgressMeta}>
-            <Text style={[typography.caption, { color: colors.textSecondary }]}>
-              {t('dashboard.horizonProgress', {
-                percent: lifePercent,
-                horizon: summary.targetAgeYears,
-              })}
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={toggleHeroMetricMode}
-              hitSlop={8}
-            >
-              <Text style={[typography.caption, { color: colors.accent }]}>
-                {t('dashboard.switchMetric', {
-                  metric:
-                    heroMetricMode === 'weeks'
-                      ? t('dashboard.granularity.days')
-                      : t('dashboard.granularity.weeks'),
-                })}
-              </Text>
-            </Pressable>
-          </View>
-          <ProgressBar ratio={summary.lifeProgressRatio} />
-        </View>
+      {/* Premium 3D Layered Hero Card */}
+      <View style={styles.heroWrap}>
+        <HeroCard
+          ageLabel={t('dashboard.currentAge')}
+          ageValue={t('common.ageYearsMonths', {
+            years: summary.currentAgeYears,
+            months: summary.currentAgeMonthsRemainder,
+          })}
+          metricLabel={
+            heroMetricMode === 'weeks'
+              ? t('dashboard.weeksLived')
+              : t('dashboard.daysLived')
+          }
+          metricValue={
+            heroMetricMode === 'weeks' ? summary.weeksLived : summary.daysLived
+          }
+          progressRatio={summary.lifeProgressRatio}
+          progressText={t('dashboard.horizonProgress', {
+            percent: lifePercent,
+            horizon: summary.targetAgeYears,
+          })}
+          toggleLabel={t('dashboard.switchMetric', {
+            metric:
+              heroMetricMode === 'weeks'
+                ? t('dashboard.granularity.days')
+                : t('dashboard.granularity.weeks'),
+          })}
+          onToggleMetric={toggleHeroMetricMode}
+        />
       </View>
 
-      {/* Life Grid Controls & Skia Canvas */}
+      {/* Life Grid Core Section — prominent near top */}
       <View style={styles.section}>
         <SegmentedControl
           options={granularityOptions}
@@ -414,11 +367,15 @@ export const LifeDashboardScreen: React.FC = () => {
             showAgeAxis={showAgeAxis}
             showChapterTint={showChapterTint}
             containerWidth={gridContainerWidth}
+            onExpandFullScreen={() => setFullScreenGridOpen(true)}
             onSelectCell={setPreviewCell}
           />
           <LifeGridLegend />
         </View>
       </View>
+
+      {/* Daily Reflection Check-In with 3D Mood Orbs */}
+      <DailyCheckInCard />
 
       {/* Quick Actions Strip */}
       <View style={styles.quickActions}>
@@ -428,7 +385,7 @@ export const LifeDashboardScreen: React.FC = () => {
           variant="primary"
           size="sm"
           leftIcon={
-            <Plus size={15} color={colors.accentText} strokeWidth={2} />
+            <Plus size={15} color={colors.accentText} strokeWidth={2.2} />
           }
           style={styles.quickBtn}
         />
@@ -438,145 +395,122 @@ export const LifeDashboardScreen: React.FC = () => {
           variant="secondary"
           size="sm"
           leftIcon={
-            <BookOpen size={15} color={colors.textPrimary} strokeWidth={1.75} />
+            <BookOpen size={15} color={colors.textPrimary} strokeWidth={1.85} />
           }
           style={styles.quickBtn}
         />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('dashboard.exportMap')}
+        <PremiumCard
+          elevation="sm"
+          borderRadius={radius.md}
+          padding={0}
           onPress={() => navigation.navigate('ShareStudio', {})}
-          style={[
-            styles.iconBtn,
-            { backgroundColor: colors.surface, borderColor: colors.borderStrong },
-          ]}
+          contentStyle={styles.shareIconBtn}
         >
-          <Share2 size={17} color={colors.textPrimary} strokeWidth={1.75} />
-        </Pressable>
+          <Share2 size={18} color={colors.accent} strokeWidth={2} />
+        </PremiumCard>
       </View>
-
-      {/* Feature Shortcuts Strip (integrated access, no extra bottom tabs) */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.shortcutRow}
-      >
-        <Pressable
-          onPress={() => navigation.navigate('YearPlanner', {})}
-          style={[
-            styles.shortcutPill,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Target size={15} color={colors.accent} strokeWidth={1.9} />
-          <Text style={[typography.caption, { color: colors.textPrimary }]}>
-            {t('shortcuts.planner')}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => navigation.navigate('LifeWrapped', {})}
-          style={[
-            styles.shortcutPill,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Sparkles size={15} color={colors.currentCell} strokeWidth={1.9} />
-          <Text style={[typography.caption, { color: colors.textPrimary }]}>
-            {t('shortcuts.wrapped')}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => navigation.navigate('YearInPixels')}
-          style={[
-            styles.shortcutPill,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Grid2x2 size={15} color={colors.success} strokeWidth={1.9} />
-          <Text style={[typography.caption, { color: colors.textPrimary }]}>
-            {t('shortcuts.pixels')}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => navigation.navigate('TimeCapsule')}
-          style={[
-            styles.shortcutPill,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Hourglass size={15} color="#8B5CF6" strokeWidth={1.9} />
-          <Text style={[typography.caption, { color: colors.textPrimary }]}>
-            {t('shortcuts.capsule')}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() => navigation.navigate('BucketList')}
-          style={[
-            styles.shortcutPill,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Compass size={15} color="#0EA5E9" strokeWidth={1.9} />
-          <Text style={[typography.caption, { color: colors.textPrimary }]}>
-            {t('shortcuts.bucket')}
-          </Text>
-        </Pressable>
-      </ScrollView>
 
       {/* On This Day (only visible when matching entries exist) */}
       <OnThisDayCard />
 
-      {/* Year Progress & Next Birthday Compact Strip */}
+      {/* Bento Grid — Year Progress & Next Birthday */}
       <View style={styles.twoColRow}>
-        <View
-          style={[
-            styles.compactTile,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
+        <BentoCard
+          title={t('dashboard.yearProgressTitle', { year: currentYear })}
+          value={`${yearPercent}%`}
+          illustration="calendar"
+          illustrationSize={36}
+          accentTint={colors.accentSoft}
+          onPress={() => navigation.navigate('YearPlanner', {})}
+          style={styles.flex1}
         >
-          <Text style={[typography.label, { color: colors.textTertiary }]}>
-            {t('dashboard.yearProgressTitle', { year: currentYear })}
-          </Text>
-          <Text
-            style={[
-              typography.titleLarge,
-              styles.tileNumber,
-              { color: colors.textPrimary },
-            ]}
-          >
-            {yearPercent}%
-          </Text>
-          <ProgressBar ratio={summary.yearProgressRatio} height={7} />
+          <View style={styles.bentoProgressWrap}>
+            <ProgressBar ratio={summary.yearProgressRatio} height={8} />
+          </View>
+        </BentoCard>
+
+        <BentoCard
+          title={t('dashboard.nextBirthdayTitle')}
+          value={t('common.daysCount', {
+            count: summary.daysUntilNextBirthday,
+          })}
+          subtitle={t('dashboard.nextBirthdaySubtitle', {
+            age: summary.nextBirthdayAge,
+            days: summary.daysUntilNextBirthday,
+          })}
+          illustration="trophy"
+          illustrationSize={36}
+          accentTint={colors.warningSoft}
+          onPress={() => navigation.navigate('LifeWrapped', { mode: 'birthday' })}
+          style={styles.flex1}
+        />
+      </View>
+
+      {/* 3D Bento Feature Hub (2x2 + Wrapped Wide Card) */}
+      <View style={styles.bentoSection}>
+        <View style={styles.twoColRow}>
+          <BentoCard
+            title={t('shortcuts.planner')}
+            subtitle={t('yearPlanner.subtitle')}
+            illustration="target"
+            illustrationSize={38}
+            accentTint={colors.accentSoft}
+            onPress={() => navigation.navigate('YearPlanner', {})}
+            style={styles.flex1}
+          />
+          <BentoCard
+            title={t('shortcuts.pixels')}
+            subtitle={t('pixels.title')}
+            illustration="mood_great"
+            illustrationSize={38}
+            accentTint={colors.successSoft}
+            onPress={() => navigation.navigate('YearInPixels')}
+            style={styles.flex1}
+          />
         </View>
 
-        <View
-          style={[
-            styles.compactTile,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <Text style={[typography.label, { color: colors.textTertiary }]}>
-            {t('dashboard.nextBirthdayTitle')}
-          </Text>
-          <Text
-            style={[
-              typography.titleLarge,
-              styles.tileNumber,
-              { color: colors.textPrimary },
-            ]}
-          >
-            {t('common.daysCount', { count: summary.daysUntilNextBirthday })}
-          </Text>
-          <Text
-            numberOfLines={1}
-            style={[typography.caption, { color: colors.textSecondary }]}
-          >
-            {t('dashboard.nextBirthdaySubtitle', {
-              age: summary.nextBirthdayAge,
-              days: summary.daysUntilNextBirthday,
-            })}
-          </Text>
+        <View style={styles.twoColRow}>
+          <BentoCard
+            title={t('shortcuts.capsule')}
+            subtitle={t('timeCapsule.subtitle')}
+            illustration="capsule"
+            illustrationSize={38}
+            accentTint={colors.warningSoft}
+            onPress={() => navigation.navigate('TimeCapsule')}
+            style={styles.flex1}
+          />
+          <BentoCard
+            title={t('shortcuts.bucket')}
+            subtitle={t('bucketList.subtitle')}
+            illustration="memories"
+            illustrationSize={38}
+            accentTint={colors.accentSoft}
+            onPress={() => navigation.navigate('BucketList')}
+            style={styles.flex1}
+          />
         </View>
+
+        <PremiumCard
+          elevation="md"
+          borderRadius={radius.lg}
+          onPress={() => navigation.navigate('LifeWrapped', {})}
+        >
+          <View style={styles.wrappedRow}>
+            <Illustration3D name="journal" size={44} />
+            <View style={styles.flex1}>
+              <Text style={[typography.titleSmall, { color: colors.textPrimary }]}>
+                {t('shortcuts.wrapped')}
+              </Text>
+              <Text
+                numberOfLines={1}
+                style={[typography.caption, { color: colors.textSecondary }]}
+              >
+                {t('wrapped.slideIntroSub')}
+              </Text>
+            </View>
+            <ArrowUpRight size={18} color={colors.accent} strokeWidth={2} />
+          </View>
+        </PremiumCard>
       </View>
 
       {/* Solar New Year, Lunar New Year & Event Planner */}
@@ -855,6 +789,63 @@ export const LifeDashboardScreen: React.FC = () => {
           </View>
         ) : null}
       </ModalSheet>
+
+      {/* Full-Screen Life Grid Immersion Modal */}
+      <Modal
+        visible={fullScreenGridOpen}
+        animationType="slide"
+        onRequestClose={() => setFullScreenGridOpen(false)}
+      >
+        <SafeAreaView
+          style={[
+            styles.fullScreenRoot,
+            { backgroundColor: colors.background },
+          ]}
+        >
+          <View style={styles.fullScreenHeader}>
+            <Text style={[typography.titleMedium, { color: colors.textPrimary }]}>
+              {t('common.appName')}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.close')}
+              onPress={() => setFullScreenGridOpen(false)}
+              style={[
+                styles.fullScreenCloseBtn,
+                { backgroundColor: colors.surfaceSubtle },
+              ]}
+            >
+              <X size={20} color={colors.textPrimary} strokeWidth={2} />
+            </Pressable>
+          </View>
+          <View style={styles.fullScreenBody}>
+            <SegmentedControl
+              options={granularityOptions}
+              value={granularity}
+              onChange={setGridGranularity}
+            />
+            <View style={styles.gridTopGap}>
+              <LifeGridCanvas
+                birthDateISO={profile.birthDate}
+                targetAgeYears={profile.targetAgeYears}
+                granularity={granularity}
+                milestones={milestones}
+                chapters={chapters}
+                focusChapter={focusChapter}
+                showAgeAxis={showAgeAxis}
+                showChapterTint={showChapterTint}
+                containerWidth={gridContainerWidth}
+                maxViewportHeight={640}
+                onSelectCell={cell => {
+                  setFullScreenGridOpen(false);
+                  setPreviewCell(cell);
+                }}
+              />
+              <LifeGridLegend />
+            </View>
+          </View>
+        </SafeAreaView>
+      </Modal>
     </ScreenContainer>
   );
 };
@@ -879,6 +870,49 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  heroWrap: {
+    marginBottom: spacing.lg,
+  },
+  shareIconBtn: {
+    width: touchTarget.min,
+    height: touchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  bentoSection: {
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+    marginBottom: spacing.sm,
+  },
+  bentoProgressWrap: {
+    marginTop: spacing.sm,
+  },
+  wrappedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  fullScreenRoot: {
+    flex: 1,
+  },
+  fullScreenHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+  },
+  fullScreenCloseBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  fullScreenBody: {
+    flex: 1,
+    paddingHorizontal: spacing.lg,
   },
   heroCard: {
     borderWidth: hairline,

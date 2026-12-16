@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '../hooks/useAppTheme';
-import { hairline, radius, spacing, touchTarget } from '../theme/tokens';
+import { getElevation, radius, spacing, touchTarget } from '../theme/tokens';
 import { typography } from '../theme/typography';
 
 export interface SegmentOption<T extends string> {
@@ -20,7 +20,8 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
 }: SegmentedControlProps<T>) {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
+  const activeShadow = getElevation('sm', isDark);
 
   return (
     <View
@@ -29,7 +30,6 @@ export function SegmentedControl<T extends string>({
         styles.container,
         {
           backgroundColor: colors.surfaceSubtle,
-          borderColor: colors.border,
         },
       ]}
     >
@@ -43,10 +43,12 @@ export function SegmentedControl<T extends string>({
             onPress={() => onChange(option.value)}
             style={[
               styles.item,
-              active && {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-              },
+              active && [
+                {
+                  backgroundColor: colors.surface,
+                },
+                activeShadow,
+              ],
             ]}
           >
             <Text
@@ -56,7 +58,7 @@ export function SegmentedControl<T extends string>({
                 styles.label,
                 {
                   color: active ? colors.textPrimary : colors.textSecondary,
-                  fontWeight: active ? '600' : '400',
+                  fontWeight: active ? '700' : '500',
                 },
               ]}
             >
@@ -72,18 +74,16 @@ export function SegmentedControl<T extends string>({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    borderWidth: hairline,
-    borderRadius: radius.sm,
-    padding: 3,
+    borderRadius: radius.md,
+    padding: 4,
+    gap: 2,
   },
   item: {
     flex: 1,
-    minHeight: touchTarget.min - 8,
+    minHeight: touchTarget.min - 6,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.xs,
-    borderWidth: hairline,
-    borderColor: 'transparent',
+    borderRadius: radius.sm,
     paddingHorizontal: spacing.xs,
   },
   label: {

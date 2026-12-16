@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -9,29 +10,33 @@ import { JourneyScreen } from '../screens/JourneyScreen';
 import { InsightsScreen } from '../screens/InsightsScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { useAppTheme } from '../hooks/useAppTheme';
-import { hairline } from '../theme/tokens';
+import { getElevation, radius } from '../theme/tokens';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
-type TabIconProps = { color: string; size: number };
+type TabIconProps = { color: string; size: number; focused: boolean };
 
-const renderLifeIcon = ({ color, size }: TabIconProps) => (
-  <Grid3x3 size={size - 2} color={color} strokeWidth={1.75} />
-);
-const renderJourneyIcon = ({ color, size }: TabIconProps) => (
-  <Compass size={size - 2} color={color} strokeWidth={1.75} />
-);
-const renderInsightsIcon = ({ color, size }: TabIconProps) => (
-  <BarChart3 size={size - 2} color={color} strokeWidth={1.75} />
-);
-const renderSettingsIcon = ({ color, size }: TabIconProps) => (
-  <Settings size={size - 2} color={color} strokeWidth={1.75} />
+const TabIconPill: React.FC<{
+  focused: boolean;
+  accentSoft: string;
+  children: React.ReactNode;
+}> = ({ focused, accentSoft, children }) => (
+  <View
+    style={[
+      styles.iconPill,
+      focused ? { backgroundColor: accentSoft } : null,
+    ]}
+  >
+    {children}
+  </View>
 );
 
 export const MainTabNavigator: React.FC = () => {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const insets = useSafeAreaInsets();
+
+  const barShadow = getElevation('floating', isDark);
 
   return (
     <Tab.Navigator
@@ -41,15 +46,17 @@ export const MainTabNavigator: React.FC = () => {
         tabBarInactiveTintColor: colors.textTertiary,
         tabBarStyle: {
           backgroundColor: colors.tabBarBackground,
+          borderTopWidth: isDark ? 1 : 0,
           borderTopColor: colors.border,
-          borderTopWidth: hairline,
-          height: 58 + Math.max(insets.bottom, 6),
-          paddingTop: 6,
-          paddingBottom: Math.max(insets.bottom, 8),
+          height: 64 + Math.max(insets.bottom, 6),
+          paddingTop: 8,
+          paddingBottom: Math.max(insets.bottom, 10),
+          ...barShadow,
         },
         tabBarLabelStyle: {
           fontSize: 11,
-          fontWeight: '500',
+          fontWeight: '600',
+          marginTop: 2,
         },
       }}
     >
@@ -58,7 +65,15 @@ export const MainTabNavigator: React.FC = () => {
         component={LifeDashboardScreen}
         options={{
           title: t('tabs.life'),
-          tabBarIcon: renderLifeIcon,
+          tabBarIcon: ({ color, size, focused }: TabIconProps) => (
+            <TabIconPill focused={focused} accentSoft={colors.accentSoft}>
+              <Grid3x3
+                size={size - 3}
+                color={color}
+                strokeWidth={focused ? 2.2 : 1.75}
+              />
+            </TabIconPill>
+          ),
         }}
       />
       <Tab.Screen
@@ -66,7 +81,15 @@ export const MainTabNavigator: React.FC = () => {
         component={JourneyScreen}
         options={{
           title: t('tabs.journey'),
-          tabBarIcon: renderJourneyIcon,
+          tabBarIcon: ({ color, size, focused }: TabIconProps) => (
+            <TabIconPill focused={focused} accentSoft={colors.accentSoft}>
+              <Compass
+                size={size - 3}
+                color={color}
+                strokeWidth={focused ? 2.2 : 1.75}
+              />
+            </TabIconPill>
+          ),
         }}
       />
       <Tab.Screen
@@ -74,7 +97,15 @@ export const MainTabNavigator: React.FC = () => {
         component={InsightsScreen}
         options={{
           title: t('tabs.insights'),
-          tabBarIcon: renderInsightsIcon,
+          tabBarIcon: ({ color, size, focused }: TabIconProps) => (
+            <TabIconPill focused={focused} accentSoft={colors.accentSoft}>
+              <BarChart3
+                size={size - 3}
+                color={color}
+                strokeWidth={focused ? 2.2 : 1.75}
+              />
+            </TabIconPill>
+          ),
         }}
       />
       <Tab.Screen
@@ -82,9 +113,27 @@ export const MainTabNavigator: React.FC = () => {
         component={SettingsScreen}
         options={{
           title: t('tabs.settings'),
-          tabBarIcon: renderSettingsIcon,
+          tabBarIcon: ({ color, size, focused }: TabIconProps) => (
+            <TabIconPill focused={focused} accentSoft={colors.accentSoft}>
+              <Settings
+                size={size - 3}
+                color={color}
+                strokeWidth={focused ? 2.2 : 1.75}
+              />
+            </TabIconPill>
+          ),
         }}
       />
     </Tab.Navigator>
   );
 };
+
+const styles = StyleSheet.create({
+  iconPill: {
+    width: 48,
+    height: 30,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

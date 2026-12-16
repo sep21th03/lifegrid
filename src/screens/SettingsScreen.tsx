@@ -30,7 +30,13 @@ import {
   useUIStore,
 } from '../services/uiStore';
 import { AppLanguage, ThemePreference } from '../types/domain';
-import { hairline, radius, spacing, touchTarget } from '../theme/tokens';
+import {
+  getElevation,
+  hairline,
+  radius,
+  spacing,
+  touchTarget,
+} from '../theme/tokens';
 import { typography } from '../theme/typography';
 import { formatReadableDate, isValidISODate } from '../utils/dateUtils';
 
@@ -41,8 +47,9 @@ type NavProp = NativeStackNavigationProp<RootStackParamList>;
 export const SettingsScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NavProp>();
-  const { colors, preference, setPreference, activeSeasonalTheme } =
+  const { colors, isDark, preference, setPreference, activeSeasonalTheme } =
     useAppTheme();
+  const groupShadow = getElevation('sm', isDark);
 
   const profile = useUIStore(state => state.profile);
   const settings = useUIStore(state => state.settings);
@@ -134,6 +141,7 @@ export const SettingsScreen: React.FC = () => {
         <View
           style={[
             styles.group,
+            groupShadow,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
@@ -329,6 +337,7 @@ export const SettingsScreen: React.FC = () => {
         <View
           style={[
             styles.group,
+            groupShadow,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
@@ -389,6 +398,7 @@ export const SettingsScreen: React.FC = () => {
         <View
           style={[
             styles.group,
+            groupShadow,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >
@@ -437,6 +447,7 @@ export const SettingsScreen: React.FC = () => {
         <View
           style={[
             styles.group,
+            groupShadow,
             { backgroundColor: colors.surface, borderColor: colors.border },
           ]}
         >

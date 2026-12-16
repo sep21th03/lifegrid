@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Canvas, Path, RoundedRect, Skia } from '@shopify/react-native-skia';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { runOnJS, useSharedValue } from 'react-native-reanimated';
-import { Minus, Plus, RotateCcw } from 'lucide-react-native';
+import { Maximize2, Minus, Plus, RotateCcw } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import {
   GridCellSelection,
@@ -12,6 +12,7 @@ import {
   Milestone,
 } from '../../types/domain';
 import { useAppTheme } from '../../hooks/useAppTheme';
+import { PremiumCard } from '../../components/v2/PremiumCard';
 import { hairline, radius, spacing } from '../../theme/tokens';
 import { typography } from '../../theme/typography';
 import { buildCellSelection } from '../../utils/dateUtils';
@@ -32,6 +33,8 @@ interface LifeGridCanvasProps {
   showAgeAxis: boolean;
   showChapterTint: boolean;
   containerWidth: number;
+  maxViewportHeight?: number;
+  onExpandFullScreen?: () => void;
   onSelectCell: (cell: GridCellSelection) => void;
 }
 
@@ -48,6 +51,8 @@ export const LifeGridCanvas: React.FC<LifeGridCanvasProps> = ({
   showAgeAxis,
   showChapterTint,
   containerWidth,
+  maxViewportHeight = 440,
+  onExpandFullScreen,
   onSelectCell,
 }) => {
   const { t } = useTranslation();
@@ -264,19 +269,11 @@ export const LifeGridCanvas: React.FC<LifeGridCanvasProps> = ({
   // Exclusive guarantees pinch will NEVER accidentally trigger tap!
   const composedGesture = Gesture.Exclusive(pinchGesture, tapGesture);
 
-  const viewportHeight = Math.min(layout.canvasHeight + 16, 440);
+  const viewportHeight = Math.min(layout.canvasHeight + 16, maxViewportHeight);
   const zoomPercent = Math.round(zoom * 100);
 
   return (
-    <View
-      style={[
-        styles.wrapper,
-        {
-          backgroundColor: colors.surface,
-          borderColor: colors.border,
-        },
-      ]}
-    >
+    <PremiumCard elevation="md" borderRadius={radius.lg} padding={spacing.md}>
       <View style={styles.toolbar}>
         <Text
           numberOfLines={2}
@@ -348,6 +345,22 @@ export const LifeGridCanvas: React.FC<LifeGridCanvasProps> = ({
               ]}
             >
               <RotateCcw size={13} color={colors.accent} strokeWidth={2} />
+            </Pressable>
+          ) : null}
+          {onExpandFullScreen ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Full screen"
+              onPress={onExpandFullScreen}
+              style={[
+                styles.zoomBtn,
+                {
+                  backgroundColor: colors.surfaceSubtle,
+                  borderColor: colors.border,
+                },
+              ]}
+            >
+              <Maximize2 size={13} color={colors.textPrimary} strokeWidth={2} />
             </Pressable>
           ) : null}
         </View>
@@ -430,7 +443,7 @@ export const LifeGridCanvas: React.FC<LifeGridCanvasProps> = ({
           </ScrollView>
         </ScrollView>
       </View>
-    </View>
+    </PremiumCard>
   );
 };
 

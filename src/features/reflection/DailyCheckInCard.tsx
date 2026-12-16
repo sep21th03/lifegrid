@@ -7,9 +7,11 @@ import { Pencil } from 'lucide-react-native';
 import { RootStackParamList } from '../../navigation/types';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useUIStore } from '../../services/uiStore';
-import { MoodIcon, MoodSelector } from '../../components/MoodSelector';
+import { MOOD_3D_MAP, MoodSelector } from '../../components/MoodSelector';
+import { Illustration3D } from '../../components/Illustration3D';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
-import { hairline, pixelMoodColors, radius, spacing } from '../../theme/tokens';
+import { PremiumCard } from '../../components/v2/PremiumCard';
+import { pixelMoodColors, radius, spacing } from '../../theme/tokens';
 import { typography } from '../../theme/typography';
 import { toISODate } from '../../utils/dateUtils';
 
@@ -42,59 +44,67 @@ export const DailyCheckInCard: React.FC = () => {
 
     return (
       <>
-        <Pressable
+        <PremiumCard
+          elevation="md"
+          borderRadius={radius.lg}
+          shadowTint={moodColor}
           onLongPress={() => setHideDialogOpen(true)}
-          delayLongPress={400}
-          style={[
-            styles.completedCard,
-            {
-              backgroundColor: colors.surface,
-              borderColor: moodColor,
-            },
-          ]}
+          style={styles.cardMargin}
         >
-          <View
-            style={[styles.completedIconBox, { backgroundColor: moodColor }]}
-          >
-            <MoodIcon mood={todayReflection.mood} size={18} color="#FFFFFF" />
-          </View>
-          <View style={styles.flex1}>
-            <Text style={[typography.titleSmall, { color: colors.textPrimary }]}>
-              {t('reflection.dailyCompletedSub', { mood: moodLabel })}
-            </Text>
-            {todayReflection.note ? (
+          <View style={styles.completedRow}>
+            <View
+              style={[
+                styles.orbBackdrop,
+                { backgroundColor: `${moodColor}24` },
+              ]}
+            >
+              <Illustration3D
+                name={MOOD_3D_MAP[todayReflection.mood]}
+                size={42}
+              />
+            </View>
+            <View style={styles.flex1}>
               <Text
-                numberOfLines={1}
-                style={[typography.caption, { color: colors.textSecondary }]}
+                style={[typography.titleSmall, { color: colors.textPrimary }]}
               >
-                {todayReflection.note}
+                {t('reflection.dailyCompletedSub', { mood: moodLabel })}
               </Text>
-            ) : (
-              <Text style={[styles.hintTag, { color: colors.textTertiary }]}>
-                {t('seasonal.longPressHint')}
+              {todayReflection.note ? (
+                <Text
+                  numberOfLines={1}
+                  style={[typography.caption, { color: colors.textSecondary }]}
+                >
+                  {todayReflection.note}
+                </Text>
+              ) : (
+                <Text style={[styles.hintTag, { color: colors.textTertiary }]}>
+                  {t('seasonal.longPressHint')}
+                </Text>
+              )}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('common.edit')}
+              onPress={() =>
+                navigation.navigate('DailyReflection', { dateISO: todayISO })
+              }
+              style={[
+                styles.editBtn,
+                { backgroundColor: colors.surfaceSubtle },
+              ]}
+            >
+              <Pencil size={13} color={colors.textPrimary} strokeWidth={2} />
+              <Text
+                style={[
+                  typography.caption,
+                  { color: colors.textPrimary, fontWeight: '600' },
+                ]}
+              >
+                {t('common.edit')}
               </Text>
-            )}
+            </Pressable>
           </View>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('common.edit')}
-            onPress={() =>
-              navigation.navigate('DailyReflection', { dateISO: todayISO })
-            }
-            style={[
-              styles.editBtn,
-              {
-                backgroundColor: colors.surfaceSubtle,
-                borderColor: colors.border,
-              },
-            ]}
-          >
-            <Pencil size={13} color={colors.textPrimary} strokeWidth={1.9} />
-            <Text style={[typography.caption, { color: colors.textPrimary }]}>
-              {t('common.edit')}
-            </Text>
-          </Pressable>
-        </Pressable>
+        </PremiumCard>
 
         <ConfirmDialog
           visible={hideDialogOpen}
@@ -114,36 +124,33 @@ export const DailyCheckInCard: React.FC = () => {
 
   return (
     <>
-      <Pressable
+      <PremiumCard
+        elevation="md"
+        borderRadius={radius.lg}
         onLongPress={() => setHideDialogOpen(true)}
-        delayLongPress={400}
-        style={[
-          styles.promptCard,
-          {
-            backgroundColor: colors.surface,
-            borderColor: colors.border,
-          },
-        ]}
+        style={styles.cardMargin}
       >
-        <View style={styles.headerRow}>
-          <Text style={[typography.titleSmall, { color: colors.textPrimary }]}>
-            {t('reflection.dailyQuestion')}
-          </Text>
-          <Text style={[styles.hintTag, { color: colors.textTertiary }]}>
-            {t('seasonal.longPressHint')}
-          </Text>
+        <View style={styles.promptBody}>
+          <View style={styles.headerRow}>
+            <Text style={[typography.titleSmall, { color: colors.textPrimary }]}>
+              {t('reflection.dailyQuestion')}
+            </Text>
+            <Text style={[styles.hintTag, { color: colors.textTertiary }]}>
+              {t('seasonal.longPressHint')}
+            </Text>
+          </View>
+          <MoodSelector
+            value={null}
+            compact
+            onChange={mood =>
+              navigation.navigate('DailyReflection', {
+                dateISO: todayISO,
+                presetMood: mood,
+              })
+            }
+          />
         </View>
-        <MoodSelector
-          value={null}
-          compact
-          onChange={mood =>
-            navigation.navigate('DailyReflection', {
-              dateISO: todayISO,
-              presetMood: mood,
-            })
-          }
-        />
-      </Pressable>
+      </PremiumCard>
 
       <ConfirmDialog
         visible={hideDialogOpen}
@@ -162,12 +169,11 @@ export const DailyCheckInCard: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  promptCard: {
-    borderWidth: hairline,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    gap: spacing.sm,
+  cardMargin: {
     marginBottom: spacing.lg,
+  },
+  promptBody: {
+    gap: spacing.sm,
   },
   headerRow: {
     flexDirection: 'row',
@@ -178,19 +184,15 @@ const styles = StyleSheet.create({
   hintTag: {
     fontSize: 10,
   },
-  completedCard: {
+  completedRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    borderWidth: 1.5,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
   },
-  completedIconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.sm,
+  orbBackdrop: {
+    width: 50,
+    height: 50,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -203,8 +205,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     paddingHorizontal: spacing.sm,
-    paddingVertical: 7,
-    borderRadius: radius.xs,
-    borderWidth: hairline,
+    paddingVertical: 8,
+    borderRadius: radius.pill,
   },
 });

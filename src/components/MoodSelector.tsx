@@ -1,17 +1,19 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Cloud, CloudRain, Meh, Smile, Sparkles } from 'lucide-react-native';
 import { PixelMoodId } from '../types/domain';
 import { useAppTheme } from '../hooks/useAppTheme';
 import {
-  hairline,
+  getElevation,
   pixelMoodColors,
   radius,
   spacing,
   touchTarget,
 } from '../theme/tokens';
 import { typography } from '../theme/typography';
+import { Illustration3D, Illustration3DName } from './Illustration3D';
+import { PressableScale } from './v2/PressableScale';
 
 export const MOOD_ORDER: PixelMoodId[] = [
   'great',
@@ -20,6 +22,14 @@ export const MOOD_ORDER: PixelMoodId[] = [
   'tired',
   'difficult',
 ];
+
+export const MOOD_3D_MAP: Record<PixelMoodId, Illustration3DName> = {
+  great: 'mood_great',
+  happy: 'mood_happy',
+  neutral: 'mood_neutral',
+  tired: 'mood_tired',
+  difficult: 'mood_difficult',
+};
 
 export const MoodIcon: React.FC<{
   mood: PixelMoodId;
@@ -54,7 +64,7 @@ export const MoodSelector: React.FC<MoodSelectorProps> = ({
   compact = false,
 }) => {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
 
   return (
     <View accessibilityRole="radiogroup" style={styles.row}>
@@ -64,8 +74,9 @@ export const MoodSelector: React.FC<MoodSelectorProps> = ({
         const label = t(`pixels.moods.${mood}`);
 
         return (
-          <Pressable
+          <PressableScale
             key={mood}
+            scaleTo={0.92}
             accessibilityRole="radio"
             accessibilityLabel={label}
             accessibilityState={{ selected: active }}
@@ -73,41 +84,33 @@ export const MoodSelector: React.FC<MoodSelectorProps> = ({
             style={[
               styles.item,
               compact && styles.itemCompact,
+              active ? getElevation('sm', isDark, moodColor) : null,
               {
-                backgroundColor: active ? moodColor : colors.surface,
-                borderColor: active ? moodColor : colors.border,
+                backgroundColor: active
+                  ? `${moodColor}28`
+                  : colors.surfaceSubtle,
+                borderColor: active ? moodColor : 'transparent',
+                borderWidth: active ? 2 : 1,
               },
             ]}
           >
-            <View
-              style={[
-                styles.iconDot,
-                {
-                  backgroundColor: active
-                    ? 'rgba(255,255,255,0.22)'
-                    : `${moodColor}26`,
-                },
-              ]}
-            >
-              <MoodIcon
-                mood={mood}
-                size={compact ? 18 : 20}
-                color={active ? '#FFFFFF' : moodColor}
-              />
-            </View>
+            <Illustration3D
+              name={MOOD_3D_MAP[mood]}
+              size={compact ? 38 : 44}
+            />
             <Text
               numberOfLines={1}
               style={[
                 compact ? styles.compactLabel : typography.caption,
                 {
-                  color: active ? '#FFFFFF' : colors.textSecondary,
-                  fontWeight: active ? '600' : '500',
+                  color: active ? colors.textPrimary : colors.textSecondary,
+                  fontWeight: active ? '700' : '500',
                 },
               ]}
             >
               {label}
             </Text>
-          </Pressable>
+          </PressableScale>
         );
       })}
     </View>
@@ -117,29 +120,21 @@ export const MoodSelector: React.FC<MoodSelectorProps> = ({
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    gap: 6,
+    gap: 8,
   },
   item: {
     flex: 1,
-    minHeight: touchTarget.comfortable + 18,
-    borderWidth: hairline,
-    borderRadius: radius.sm,
+    minHeight: touchTarget.comfortable + 26,
+    borderRadius: radius.md,
     paddingVertical: spacing.xs,
-    paddingHorizontal: 4,
+    paddingHorizontal: 3,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 4,
   },
   itemCompact: {
-    minHeight: 62,
-    paddingVertical: 6,
-  },
-  iconDot: {
-    width: 34,
-    height: 34,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
+    minHeight: 72,
+    paddingVertical: 8,
   },
   compactLabel: {
     fontSize: 10,

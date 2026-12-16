@@ -15,18 +15,27 @@ const sansFamily = Platform.select({
 export const typography = {
   displayHero: {
     fontFamily: displayFamily,
-    fontSize: 32,
-    lineHeight: 38,
-    fontWeight: '700',
-    letterSpacing: -0.7,
+    fontSize: 34,
+    lineHeight: 40,
+    fontWeight: '800',
+    letterSpacing: -0.9,
   } satisfies TextStyle,
 
   displayNumber: {
     fontFamily: displayFamily,
-    fontSize: 34,
-    lineHeight: 40,
-    fontWeight: '700',
-    letterSpacing: -0.8,
+    fontSize: 38,
+    lineHeight: 44,
+    fontWeight: '800',
+    letterSpacing: -1.0,
+    fontVariant: ['tabular-nums'],
+  } satisfies TextStyle,
+
+  statNumber: {
+    fontFamily: displayFamily,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '800',
+    letterSpacing: -0.6,
     fontVariant: ['tabular-nums'],
   } satisfies TextStyle,
 
@@ -35,15 +44,15 @@ export const typography = {
     fontSize: 24,
     lineHeight: 30,
     fontWeight: '700',
-    letterSpacing: -0.4,
+    letterSpacing: -0.5,
   } satisfies TextStyle,
 
   titleMedium: {
     fontFamily: displayFamily,
     fontSize: 18,
     lineHeight: 24,
-    fontWeight: '600',
-    letterSpacing: -0.25,
+    fontWeight: '700',
+    letterSpacing: -0.3,
   } satisfies TextStyle,
 
   titleSmall: {
@@ -51,7 +60,7 @@ export const typography = {
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '600',
-    letterSpacing: -0.1,
+    letterSpacing: -0.15,
   } satisfies TextStyle,
 
   body: {
@@ -71,9 +80,9 @@ export const typography = {
   label: {
     fontFamily: displayFamily,
     fontSize: 11,
-    lineHeight: 16,
-    fontWeight: '600',
-    letterSpacing: 0.6,
+    lineHeight: 15,
+    fontWeight: '700',
+    letterSpacing: 0.8,
     textTransform: 'uppercase',
   } satisfies TextStyle,
 
@@ -81,14 +90,14 @@ export const typography = {
     fontFamily: sansFamily,
     fontSize: 12,
     lineHeight: 16,
-    fontWeight: '400',
+    fontWeight: '500',
   } satisfies TextStyle,
 
   monoNumber: {
     fontFamily: displayFamily,
     fontSize: 14,
     lineHeight: 18,
-    fontWeight: '600',
+    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   } satisfies TextStyle,
 } as const;

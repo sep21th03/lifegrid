@@ -1,19 +1,25 @@
 import React, { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { ArrowUpRight, Grid2x2, Sparkles } from 'lucide-react-native';
 import { RootStackParamList } from '../navigation/types';
 import { ScreenContainer } from '../components/ScreenContainer';
 import { SectionHeader } from '../components/SectionHeader';
 import { ProgressBar } from '../components/ProgressBar';
 import { Divider } from '../components/Divider';
+import { BentoCard } from '../components/v2';
 import { useAppTheme } from '../hooks/useAppTheme';
 import { useLifeSummary } from '../hooks/useLifeSummary';
 import { useUIStore } from '../services/uiStore';
 import { LifeCategoryId } from '../types/domain';
-import { categoryColors, hairline, radius, spacing } from '../theme/tokens';
+import {
+  categoryColors,
+  getElevation,
+  hairline,
+  radius,
+  spacing,
+} from '../theme/tokens';
 import { typography } from '../theme/typography';
 import {
   addDays,
@@ -27,7 +33,8 @@ type NavProp = NativeStackNavigationProp<RootStackParamList>;
 export const InsightsScreen: React.FC = () => {
   const { t, i18n } = useTranslation();
   const navigation = useNavigation<NavProp>();
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
+  const cardShadow = getElevation('sm', isDark);
   const summary = useLifeSummary();
 
   const milestones = useUIStore(state => state.milestones);
@@ -106,49 +113,28 @@ export const InsightsScreen: React.FC = () => {
         </Text>
       </View>
 
-      {/* Integrated Life Wrapped & Year in Pixels Entry Cards */}
+      {/* Integrated Life Wrapped & Year in Pixels 3D Bento Entry Cards */}
       <View style={styles.featureRow}>
-        <Pressable
+        <BentoCard
+          title={t('wrapped.title')}
+          subtitle={`${t('wrapped.modes.yearly')} · ${t('wrapped.modes.monthly')}`}
+          illustration="journal"
+          illustrationSize={38}
+          accentTint={colors.accentSoft}
           onPress={() => navigation.navigate('LifeWrapped', { mode: 'yearly' })}
-          style={[
-            styles.featureCard,
-            { backgroundColor: colors.accentSoft, borderColor: colors.accent },
-          ]}
-        >
-          <View style={styles.featureTop}>
-            <Sparkles size={18} color={colors.accent} strokeWidth={1.9} />
-            <ArrowUpRight size={16} color={colors.accent} strokeWidth={2} />
-          </View>
-          <Text style={[typography.titleSmall, { color: colors.textPrimary }]}>
-            {t('wrapped.title')}
-          </Text>
-          <Text style={[typography.caption, { color: colors.textSecondary }]}>
-            {t('wrapped.modes.yearly')} · {t('wrapped.modes.monthly')}
-          </Text>
-        </Pressable>
+          style={styles.featureTile}
+        />
 
-        <Pressable
+        <BentoCard
+          title={t('pixels.title')}
+          value={String(pixelCount)}
+          subtitle={t('common.daysCount', { count: pixelCount })}
+          illustration="mood_great"
+          illustrationSize={38}
+          accentTint={colors.successSoft}
           onPress={() => navigation.navigate('YearInPixels')}
-          style={[
-            styles.featureCard,
-            { backgroundColor: colors.surface, borderColor: colors.border },
-          ]}
-        >
-          <View style={styles.featureTop}>
-            <Grid2x2 size={18} color={colors.success} strokeWidth={1.9} />
-            <ArrowUpRight
-              size={16}
-              color={colors.textTertiary}
-              strokeWidth={2}
-            />
-          </View>
-          <Text style={[typography.titleSmall, { color: colors.textPrimary }]}>
-            {t('pixels.title')}
-          </Text>
-          <Text style={[typography.caption, { color: colors.textSecondary }]}>
-            {t('common.daysCount', { count: pixelCount })}
-          </Text>
-        </Pressable>
+          style={styles.featureTile}
+        />
       </View>
 
       {/* 2x2 Time Metrics Grid */}
@@ -158,6 +144,7 @@ export const InsightsScreen: React.FC = () => {
             key={item.label}
             style={[
               styles.metricTile,
+              cardShadow,
               { backgroundColor: colors.surface, borderColor: colors.border },
             ]}
           >
@@ -401,6 +388,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.md,
     gap: 4,
+  },
+  featureTile: {
+    flex: 1,
   },
   featureTop: {
     flexDirection: 'row',
