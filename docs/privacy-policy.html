@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Life Grid</title>
+  <meta name="description" content="Privacy Policy for Life Grid (com.lifegrid.timeline) — Offline-first personal life visualization and journaling app." />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --radius: 14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1120;
+        --surface: #111827;
+        --surface-subtle: #1e293b;
+        --text: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+        --border: #1e293b;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.14);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--accent);
+      display: grid;
+      grid-template-columns: repeat(3, 6px);
+      gap: 3px;
+      place-content: center;
+    }
+
+    .brand-mark span {
+      width: 6px;
+      height: 6px;
+      border-radius: 1.5px;
+      background: rgba(255, 255, 255, 0.92);
+    }
+
+    .brand-mark span.dim {
+      opacity: 0.35;
+    }
+
+    .brand-name {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 4px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    main {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 28px;
+    }
+
+    @media (max-width: 600px) {
+      main {
+        padding: 24px 18px;
+      }
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+    }
+
+    .highlight-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    section {
+      margin-bottom: 24px;
+    }
+
+    section:last-child {
+      margin-bottom: 0;
+    }
+
+    h2 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    p:last-child {
+      margin-bottom: 0;
+    }
+
+    ul {
+      padding-left: 20px;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span class="dim"></span>
+          <span class="dim"></span><span class="dim"></span><span class="dim"></span>
+        </div>
+        <span class="brand-name">Life Grid</span>
+      </div>
+
+      <div class="lang-switch" role="tablist" aria-label="Language">
+        <button id="btn-en" class="lang-btn active" type="button" onclick="setLang('en')">English</button>
+        <button id="btn-vi" class="lang-btn" type="button" onclick="setLang('vi')">Tiếng Việt</button>
+      </div>
+    </header>
+
+    <!-- ENGLISH VERSION -->
+    <main id="content-en">
+      <h1>Privacy Policy</h1>
+      <div class="meta">
+        <span>Effective Date: <strong>December 16, 2026</strong></span>
+        <span>App ID: <code>com.lifegrid.timeline</code></span>
+        <span>Contact: <a href="mailto:ngh10.tt@gmail.com">ngh10.tt@gmail.com</a></span>
+      </div>
+
+      <div class="highlight-box">
+        <strong>Privacy First:</strong> Life Grid is an offline-first application. It does not require an account and does <strong>not</strong> collect, upload, sell, or share your personal data with any external servers or third parties.
+      </div>
+
+      <section>
+        <h2>1. Overview</h2>
+        <p>Life Grid is a personal life visualization and journaling mobile application. We respect your privacy and are committed to keeping your personal memories, reflections, and goals under your sole control.</p>
+      </section>
+
+      <section>
+        <h2>2. Information Stored Locally on Your Device</h2>
+        <p>All content you enter in Life Grid is stored strictly <strong>locally on your device</strong>:</p>
+        <ul>
+          <li><strong>Profile settings:</strong> Optional display name or nickname, date of birth, and life visualization horizon (e.g., 80, 90, or 100 years).</li>
+          <li><strong>Personal entries:</strong> Milestones, memories, life chapters, weekly journals, daily/weekly/monthly/yearly reflections, mood entries (Year in Pixels), goals, bucket list items, and time capsules.</li>
+          <li><strong>Attached photos:</strong> Local references to photos you explicitly select from your photo library or capture with your camera.</li>
+          <li><strong>App preferences:</strong> Language, light/dark theme, seasonal theme settings, and local reminder schedules.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Device Permissions</h2>
+        <p>Life Grid requests optional permissions only when you choose to use specific features:</p>
+        <ul>
+          <li><strong>Photo Library &amp; Camera (Optional):</strong> Used solely when you tap to attach a photo from your device or take a new photo for milestones, memories, reflections, time capsules, or bucket list items. Photos stay on your device and are never uploaded.</li>
+          <li><strong>Notifications (Optional):</strong> Disabled by default. Used solely for local on-device reflection reminders that you configure in Settings. Private journal content is never displayed on the lock screen.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Sharing Features</h2>
+        <p>When you use Share Studio and explicitly tap <strong>Export &amp; Share Image</strong>, Life Grid renders a PNG image locally on your device and opens your device's native share sheet. You choose whether and where to share or save the image.</p>
+      </section>
+
+      <section>
+        <h2>5. Wellbeing &amp; Non-Medical Notice</h2>
+        <p>Mood logging and reflection features in Life Grid are intended strictly for personal journaling. Life Grid is <strong>not</strong> a medical device and does not provide medical, psychological, or mental health diagnoses, treatment, or advice.</p>
+      </section>
+
+      <section>
+        <h2>6. Third-Party Services &amp; Analytics</h2>
+        <p>Life Grid does not integrate third-party advertising networks, behavioral tracking SDKs, or cloud data brokers.</p>
+      </section>
+
+      <section>
+        <h2>7. Data Retention &amp; Deletion</h2>
+        <p>Because all data stays on your device, you have full control at all times:</p>
+        <ul>
+          <li>Edit or delete any individual entry directly inside the app.</li>
+          <li>Erase all local app data at any time via <strong>Settings &rarr; Erase All Local Data</strong>.</li>
+          <li>Uninstalling the app removes all locally stored app data from your device.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>8. Children's Privacy</h2>
+        <p>Life Grid does not knowingly collect personal information from children under 13 (or the applicable age of digital consent in your jurisdiction), as no user data is collected or transmitted to external servers.</p>
+      </section>
+
+      <section>
+        <h2>9. Changes to This Policy</h2>
+        <p>We may update this Privacy Policy from time to time to reflect app updates or legal requirements. Any revisions will be posted on this page with an updated effective date.</p>
+      </section>
+
+      <section>
+        <h2>10. Contact Us</h2>
+        <p>If you have any questions or feedback regarding this Privacy Policy, please contact us at <a href="mailto:ngh10.tt@gmail.com">ngh10.tt@gmail.com</a>.</p>
+      </section>
+    </main>
+
+    <!-- VIETNAMESE VERSION -->
+    <main id="content-vi" class="hidden">
+      <h1>Chính sách quyền riêng tư</h1>
+      <div class="meta">
+        <span>Ngày hiệu lực: <strong>16/12/2026</strong></span>
+        <span>Mã ứng dụng: <code>com.lifegrid.timeline</code></span>
+        <span>Liên hệ: <a href="mailto:ngh10.tt@gmail.com">ngh10.tt@gmail.com</a></span>
+      </div>
+
+      <div class="highlight-box">
+        <strong>Ưu tiên quyền riêng tư:</strong> Life Grid hoạt động theo mô hình ngoại tuyến (offline-first). Ứng dụng không yêu cầu đăng ký tài khoản và <strong>không</strong> thu thập, gửi lên máy chủ, bán hay chia sẻ dữ liệu cá nhân của bạn cho bất kỳ bên thứ ba nào.
+      </div>
+
+      <section>
+        <h2>1. Tổng quan</h2>
+        <p>Life Grid là ứng dụng trực quan hóa hành trình cuộc đời và ghi nhật ký cá nhân. Chúng tôi tôn trọng quyền riêng tư của bạn và cam kết toàn bộ kỷ niệm, đánh giá và mục tiêu cá nhân luôn thuộc quyền kiểm soát của riêng bạn.</p>
+      </section>
+
+      <section>
+        <h2>2. Dữ liệu được lưu cục bộ trên thiết bị</h2>
+        <p>Mọi thông tin bạn nhập trong Life Grid chỉ được lưu <strong>trực tiếp trên thiết bị của bạn</strong>:</p>
+        <ul>
+          <li><strong>Hồ sơ cá nhân:</strong> Tên hiển thị hoặc biệt danh (tùy chọn), ngày sinh và mốc thời gian trực quan hóa (ví dụ 80, 90 hoặc 100 năm).</li>
+          <li><strong>Nội dung cá nhân:</strong> Cột mốc, kỷ niệm, giai đoạn cuộc đời, nhật ký tuần, đánh giá ngày/tuần/tháng/năm, cảm xúc hằng ngày (Year in Pixels), mục tiêu, Bucket List và Time Capsule.</li>
+          <li><strong>Hình ảnh đính kèm:</strong> Đường dẫn cục bộ tới các ảnh bạn chủ động chọn từ thư viện hoặc chụp mới.</li>
+          <li><strong>Tùy chỉnh ứng dụng:</strong> Ngôn ngữ, giao diện sáng/tối, giao diện theo mùa và lịch nhắc nhở cục bộ.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>3. Quyền truy cập thiết bị</h2>
+        <p>Life Grid chỉ yêu cầu các quyền tùy chọn khi bạn chủ động sử dụng tính năng tương ứng:</p>
+        <ul>
+          <li><strong>Thư viện ảnh &amp; Máy ảnh (Tùy chọn):</strong> Chỉ dùng khi bạn chọn ảnh từ thiết bị hoặc chụp ảnh mới để đính kèm vào cột mốc, kỷ niệm, đánh giá, Time Capsule hoặc Bucket List. Ảnh chỉ lưu trên thiết bị và không bao giờ được tải lên máy chủ.</li>
+          <li><strong>Thông báo (Tùy chọn):</strong> Mặc định tắt. Chỉ dùng để gửi thông báo nhắc nhở cục bộ do bạn tự cài đặt. Nội dung nhật ký riêng tư không bao giờ hiển thị trên màn hình khóa.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>4. Tính năng chia sẻ ảnh</h2>
+        <p>Khi bạn mở Share Studio và chủ động nhấn <strong>Xuất &amp; Chia sẻ ảnh</strong>, ứng dụng sẽ tạo file ảnh PNG cục bộ trên máy và mở hộp thoại chia sẻ mặc định của hệ điều hành để bạn tự chọn nơi gửi hoặc lưu ảnh.</p>
+      </section>
+
+      <section>
+        <h2>5. Lưu ý về sức khỏe &amp; cảm xúc</h2>
+        <p>Các tính năng ghi nhận cảm xúc và đánh giá trong Life Grid chỉ phục vụ mục đích nhật ký cá nhân. Ứng dụng <strong>không</strong> phải thiết bị y tế và không cung cấp chẩn đoán y khoa hay tư vấn sức khỏe tâm thần.</p>
+      </section>
+
+      <section>
+        <h2>6. Dịch vụ bên thứ ba &amp; Theo dõi</h2>
+        <p>Life Grid không tích hợp mạng quảng cáo, không sử dụng SDK theo dõi hành vi người dùng và không chia sẻ dữ liệu cho bên thứ ba.</p>
+      </section>
+
+      <section>
+        <h2>7. Quản lý và xóa dữ liệu</h2>
+        <p>Vì toàn bộ dữ liệu được lưu trên thiết bị của bạn, bạn có toàn quyền kiểm soát bất kỳ lúc nào:</p>
+        <ul>
+          <li>Chỉnh sửa hoặc xóa từng mục trực tiếp trong ứng dụng.</li>
+          <li>Xóa vĩnh viễn toàn bộ dữ liệu cục bộ tại <strong>Cài đặt &rarr; Xóa toàn bộ dữ liệu</strong>.</li>
+          <li>Gỡ cài đặt ứng dụng sẽ xóa toàn bộ dữ liệu cục bộ khỏi thiết bị.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>8. Quyền riêng tư của trẻ em</h2>
+        <p>Life Grid không cố ý thu thập bất kỳ dữ liệu cá nhân nào của trẻ em dưới 13 tuổi (hoặc độ tuổi quy định tại quốc gia của bạn), vì ứng dụng không thu thập hay truyền dữ liệu người dùng lên máy chủ.</p>
+      </section>
+
+      <section>
+        <h2>9. Thay đổi chính sách</h2>
+        <p>Chính sách này có thể được cập nhật khi ứng dụng có thay đổi về tính năng hoặc theo yêu cầu pháp lý. Mọi cập nhật sẽ được công bố tại trang này kèm ngày hiệu lực mới.</p>
+      </section>
+
+      <section>
+        <h2>10. Liên hệ hỗ trợ</h2>
+        <p>Nếu bạn có bất kỳ câu hỏi hoặc yêu cầu nào liên quan đến Chính sách quyền riêng tư, vui lòng liên hệ qua email: <a href="mailto:ngh10.tt@gmail.com">ngh10.tt@gmail.com</a>.</p>
+      </section>
+    </main>
+
+    <footer>
+      &copy; 2026 Life Grid. All rights reserved.
+    </footer>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      var isVi = lang === 'vi';
+      document.documentElement.lang = isVi ? 'vi' : 'en';
+      document.getElementById('content-en').classList.toggle('hidden', isVi);
+      document.getElementById('content-vi').classList.toggle('hidden', !isVi);
+      document.getElementById('btn-en').classList.toggle('active', !isVi);
+      document.getElementById('btn-vi').classList.toggle('active', isVi);
+    }
+
+    (function initLang() {
+      var params = new URLSearchParams(window.location.search);
+      var q = params.get('lang');
+      if (q === 'vi' || q === 'en') {
+        setLang(q);
+      }
+    })();
+  </script>
+</body>
+</html>

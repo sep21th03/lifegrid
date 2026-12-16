@@ -19,3 +19,13 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+subprojects { subproject ->
+    if (subproject.name != 'app') {
+        subproject.afterEvaluate {
+            if (subproject.plugins.hasPlugin('com.android.library')) {
+                subproject.android.compileSdk = rootProject.ext.compileSdkVersion
+            }
+        }
+    }
+}

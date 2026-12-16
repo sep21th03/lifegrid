@@ -1,0 +1,91 @@
+import React, { createContext, useMemo } from 'react';
+import { useColorScheme } from 'react-native';
+import { ColorPalette, darkPalette, lightPalette } from './colors';
+import {
+  SeasonalThemeConfig,
+  SeasonalThemeModeTokens,
+  ThemePreference,
+} from '../types/domain';
+import {
+  normalizeSeasonalPreferences,
+  useUIStore,
+} from '../services/uiStore';
+import { resolveSeasonalTheme } from './seasonalResolver';
+
+export interface AppThemeValue {
+  colors: ColorPalette;
+  isDark: boolean;
+  preference: ThemePreference;
+  setPreference: (pref: ThemePreference) => void;
+  activeSeasonalTheme: SeasonalThemeConfig | null;
+  seasonalTokens: SeasonalThemeModeTokens | null;
+  eligibleSeasonalThemes: SeasonalThemeConfig[];
+}
+
+export const ThemeContext = createContext<AppThemeValue>({
+  colors: lightPalette,
+  isDark: false,
+  preference: 'system',
+  setPreference: () => undefined,
+  activeSeasonalTheme: null,
+  seasonalTokens: null,
+  eligibleSeasonalThemes: [],
+});
+
+export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const systemScheme = useColorScheme();
+  const preference = useUIStore(state => state.settings.themePreference);
+  const setThemePreference = useUIStore(state => state.setThemePreference);
+  const rawSeasonal = useUIStore(state => state.seasonal);
+  const birthDate = useUIStore(state => state.profile.birthDate);
+
+  const seasonalPrefs = useMemo(
+    () => normalizeSeasonalPreferences(rawSeasonal),
+    [rawSeasonal],
+  );
+
+  const value = useMemo<AppThemeValue>(() => {
+    const resolvedDark =
+      preference === 'dark' ||
+      (preference === 'system' && systemScheme === 'dark');
+
+    const basePalette = resolvedDark ? darkPalette : lightPalette;
+
+    const { activeTheme, eligibleThemes } = resolveSeasonalTheme({
+      preferences: seasonalPrefs,
+      birthDateISO: birthDate,
+    });
+
+    const seasonalTokens = activeTheme
+      ? resolvedDark
+        ? activeTheme.darkTokens
+        : activeTheme.lightTokens
+      : null;
+
+    // Merge seasonal accent tokens cleanly onto base theme WITHOUT remounting app
+    // and WITHOUT altering Year in Pixels mood colors.
+    const mergedColors: ColorPalette = seasonalTokens
+      ? {
+          ...basePalette,
+          accent: seasonalTokens.accent,
+          accentSoft: seasonalTokens.accentSoft,
+        }
+      : basePalette;
+
+    return {
+      colors: mergedColors,
+      isDark: resolvedDark,
+      preference,
+      setPreference: setThemePreference,
+      activeSeasonalTheme: activeTheme,
+      seasonalTokens,
+      eligibleSeasonalThemes: eligibleThemes,
+    };
+  }, [birthDate, preference, seasonalPrefs, setThemePreference, systemScheme]);
+
+  return (
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
+  );
+};
