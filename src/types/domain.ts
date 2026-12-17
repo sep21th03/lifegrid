@@ -412,6 +412,11 @@ export interface SeasonalPreferences {
   manualThemeId: SeasonalThemeId | 'default' | null;
   animationsEnabled: boolean;
   seasonalBannerEnabled: boolean;
+  scene3dEnabled?: boolean;
+  snowEnabled?: boolean;
+  sceneQuality?: 0 | 1 | 2;
+  sceneQualityAuto?: boolean;
+  transparentScrollBg?: boolean;
   region: SeasonalRegionId;
   anniversaryDate?: string; // Optional ISO YYYY-MM-DD
   debugMode: boolean; // Shows test notification button & unlocks all 12 themes for testing

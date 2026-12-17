@@ -7,8 +7,7 @@ import { Pencil } from 'lucide-react-native';
 import { RootStackParamList } from '../../navigation/types';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { useUIStore } from '../../services/uiStore';
-import { MOOD_3D_MAP, MoodSelector } from '../../components/MoodSelector';
-import { Illustration3D } from '../../components/Illustration3D';
+import { MoodArtwork, MoodSelector } from '../../components/MoodSelector';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { PremiumCard } from '../../components/v2/PremiumCard';
 import { pixelMoodColors, radius, spacing } from '../../theme/tokens';
@@ -58,10 +57,7 @@ export const DailyCheckInCard: React.FC = () => {
                 { backgroundColor: `${moodColor}24` },
               ]}
             >
-              <Illustration3D
-                name={MOOD_3D_MAP[todayReflection.mood]}
-                size={42}
-              />
+              <MoodArtwork mood={todayReflection.mood} size={42} />
             </View>
             <View style={styles.flex1}>
               <Text

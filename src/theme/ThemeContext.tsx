@@ -1,6 +1,22 @@
 import React, { createContext, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
-import { ColorPalette, darkPalette, lightPalette } from './colors';
+import {
+  ColorPalette,
+  autumnDayPalette,
+  autumnNightPalette,
+  christmasMidnightPalette,
+  christmasMorningPalette,
+  darkPalette,
+  halloweenDayPalette,
+  halloweenNightPalette,
+  lightPalette,
+  springDayPalette,
+  springNightPalette,
+  tetDayPalette,
+  tetNightPalette,
+  valentineDayPalette,
+  valentineNightPalette,
+} from './colors';
 import {
   SeasonalThemeConfig,
   SeasonalThemeModeTokens,
@@ -51,12 +67,44 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       preference === 'dark' ||
       (preference === 'system' && systemScheme === 'dark');
 
-    const basePalette = resolvedDark ? darkPalette : lightPalette;
-
     const { activeTheme, eligibleThemes } = resolveSeasonalTheme({
       preferences: seasonalPrefs,
       birthDateISO: birthDate,
     });
+
+    const isChristmas = activeTheme?.id === 'christmas';
+    const isTet = activeTheme?.id === 'lunar-new-year';
+    const isValentine = activeTheme?.id === 'valentine';
+    const isHalloween = activeTheme?.id === 'halloween';
+    const isSpring = activeTheme?.id === 'spring';
+    const isAutumn = activeTheme?.id === 'autumn';
+    const basePalette = isSpring
+      ? resolvedDark
+        ? springNightPalette
+        : springDayPalette
+      : isAutumn
+      ? resolvedDark
+        ? autumnNightPalette
+        : autumnDayPalette
+      : isHalloween
+        ? resolvedDark
+          ? halloweenNightPalette
+          : halloweenDayPalette
+        : isValentine
+          ? resolvedDark
+            ? valentineNightPalette
+            : valentineDayPalette
+          : isTet
+            ? resolvedDark
+              ? tetNightPalette
+              : tetDayPalette
+            : isChristmas
+              ? resolvedDark
+                ? christmasMidnightPalette
+                : christmasMorningPalette
+              : resolvedDark
+                ? darkPalette
+                : lightPalette;
 
     const seasonalTokens = activeTheme
       ? resolvedDark
@@ -66,13 +114,20 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
 
     // Merge seasonal accent tokens cleanly onto base theme WITHOUT remounting app
     // and WITHOUT altering Year in Pixels mood colors.
-    const mergedColors: ColorPalette = seasonalTokens
-      ? {
-          ...basePalette,
-          accent: seasonalTokens.accent,
-          accentSoft: seasonalTokens.accentSoft,
-        }
-      : basePalette;
+    const mergedColors: ColorPalette =
+      seasonalTokens &&
+      !isChristmas &&
+      !isTet &&
+      !isValentine &&
+      !isHalloween &&
+      !isSpring &&
+      !isAutumn
+        ? {
+            ...basePalette,
+            accent: seasonalTokens.accent,
+            accentSoft: seasonalTokens.accentSoft,
+          }
+        : basePalette;
 
     return {
       colors: mergedColors,

@@ -11,7 +11,9 @@ import { hairline, radius, spacing } from '../../theme/tokens';
 import { typography } from '../../theme/typography';
 import { formatReadableDate } from '../../utils/dateUtils';
 
-export const OnThisDayCard: React.FC = () => {
+export const OnThisDayCard: React.FC<{ overDarkScene?: boolean }> = ({
+  overDarkScene = false,
+}) => {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
   const milestones = useUIStore(state => state.milestones);
@@ -47,7 +49,13 @@ export const OnThisDayCard: React.FC = () => {
 
   return (
     <View style={styles.section}>
-      <SectionHeader title={t('onThisDay.title')} />
+      {overDarkScene ? (
+        <Text style={[typography.label, styles.overDarkHeader]}>
+          {t('onThisDay.title')}
+        </Text>
+      ) : (
+        <SectionHeader title={t('onThisDay.title')} />
+      )}
       <View style={styles.stack}>
         {combined.map(item => (
           <View
@@ -95,6 +103,13 @@ export const OnThisDayCard: React.FC = () => {
 const styles = StyleSheet.create({
   section: {
     marginTop: spacing.lg,
+  },
+  overDarkHeader: {
+    color: '#FFD584',
+    marginBottom: spacing.sm,
+    textShadowColor: 'rgba(10, 18, 15, 0.88)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 4,
   },
   stack: {
     gap: spacing.sm,

@@ -70,10 +70,10 @@ const SEASONAL_ROLES: Record<SeasonalThemeId, SeasonalGridRoles> = {
     current: '#1E40AF', // Night sky indigo
   },
   spring: {
-    livedLight: '#A7F3D0', // Soft fresh mint
-    livedDark: '#174A38',
-    milestone: '#DB2777', // Cherry blossom pink
-    current: '#059669', // Vibrant leaf green
+    livedLight: '#FFE1E9',
+    livedDark: '#45243D',
+    milestone: '#C95682',
+    current: '#E878A0',
   },
   summer: {
     livedLight: '#BAE6FD', // Soft ocean sky

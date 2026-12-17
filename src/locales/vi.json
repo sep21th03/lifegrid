@@ -148,7 +148,14 @@
     "emptyBody": "Chưa có cột mốc hoặc kỷ niệm nào trong khoảng thời gian này. Hãy thêm nội dung để lưu giữ điều đáng nhớ.",
     "quickMemoryTitle": "Thêm kỷ niệm",
     "quickMemoryTitlePlaceholder": "Tiêu đề kỷ niệm",
-    "quickMemoryBodyPlaceholder": "Điều gì khiến khoảnh khắc này đáng nhớ?"
+    "quickMemoryBodyPlaceholder": "Điều gì khiến khoảnh khắc này đáng nhớ?",
+    "status": {
+      "lived": "Đã trải qua",
+      "current": "Hiện tại",
+      "future": "Tương lai"
+    },
+    "previewSummary": "{{milestones}} cột mốc · {{memories}} kỷ niệm trong khoảng thời gian này.",
+    "openFullDetail": "Xem chi tiết đầy đủ"
   },
   "journey": {
     "title": "Hành trình",

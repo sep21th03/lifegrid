@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LifeGrid — Enchanted Halloween Night Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@200;300;400;500;600;700&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --midnight:#100D1D; --mystic:#241637; --pumpkin:#FF8A32; --violet:#A78BFA; --witch:#A8C96C; --moon:#F3E9DC;
+  --panel-bg:#15102A; --panel-ink:#F3E9DC; --panel-mute:#9D92B8; --panel-line:rgba(167,139,250,.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:radial-gradient(circle at 68% 35%, #241637 0%, #100D1D 70%);
+  color:var(--panel-ink);
+  font:400 13.5px/1.5 'Be Vietnam Pro',system-ui,-apple-system,sans-serif;
+  display:flex;overflow:hidden;
+}
+
+/* ===== REVIEW PANEL (NGOÀI APP) ===== */
+#panel{width:270px;flex:none;padding:24px 20px;background:var(--panel-bg);border-right:1px solid var(--panel-line);overflow-y:auto}
+#panel .badge{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--pumpkin);margin-bottom:8px}
+#panel h1{font:600 17px/1.3 'Be Vietnam Pro',sans-serif;color:var(--moon);margin-bottom:4px}
+#panel p{font-size:12px;color:var(--panel-mute);margin-bottom:18px;line-height:1.5}
+#panel h3{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#B7A9DA;margin:18px 0 8px}
+.swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:6px}
+.sw{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#D7CEEA;background:rgba(255,255,255,.03);padding:5px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.05)}
+.sw i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,.16)}
+.row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--panel-line);font-size:12.5px;color:var(--moon)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.pbtn{font:500 11.5px 'Be Vietnam Pro',sans-serif;color:#D7CEEA;background:rgba(255,255,255,.02);border:1px solid var(--panel-line);border-radius:8px;padding:7px 10px;cursor:pointer;transition:.2s}
+.seg button:hover,.pbtn:hover{border-color:var(--pumpkin);color:var(--moon)}
+.seg button.on{background:var(--pumpkin);color:#100D1D;border-color:var(--pumpkin);font-weight:600}
+.pbtn{width:100%;margin-top:8px;padding:10px;color:var(--pumpkin)}
+.hint-box{margin-top:16px;padding:12px;border-radius:10px;background:rgba(36,22,55,.7);border:1px solid rgba(167,139,250,.16);font-size:11.5px;color:#B7A9DA;line-height:1.55}
+.hint-box strong{color:var(--moon);font-weight:600}
+input[type=checkbox]{width:36px;height:20px;appearance:none;-webkit-appearance:none;background:rgba(167,139,250,.22);border-radius:20px;position:relative;cursor:pointer;transition:background .2s}
+input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--moon);transition:transform .2s}
+input[type=checkbox]:checked{background:var(--pumpkin)}
+input[type=checkbox]:checked::after{transform:translateX(16px);background:#100D1D}
+
+.stage{flex:1;min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden;padding:16px}
+#shell{position:relative}
+#phone{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:42px;overflow:hidden;
+  box-shadow:0 0 0 8px #07050f,0 0 0 9px rgba(167,139,250,.2),0 34px 80px rgba(0,0,0,.62)}
+@media(max-width:780px){body{flex-direction:column;overflow:auto}#panel{width:100%;max-height:36vh;border-right:0;border-bottom:1px solid var(--panel-line)}.stage{min-height:760px}}
+
+/* ================================================================
+   LIFEGRID — ENCHANTED HALLOWEEN NIGHT
+   Kiến trúc: canvas 3D cố định (z0) → #scroll TRONG SUỐT (z1) → nav cố định (z10)
+   Không có nền / gradient tối nào cuộn theo nội dung.
+   ================================================================ */
+#app{
+  --bg:#100D1D; --bg2:#241637; --ink:#F3E9DC; --mute:#B3A7CF; --orange:#FF8A32; --violet:#A78BFA; --witch:#A8C96C;
+  --line:rgba(243,233,220,.16); --line-v:rgba(167,139,250,.28);
+  --halo:0 1px 2px rgba(10,6,22,.95),0 0 14px rgba(10,6,22,.9),0 0 30px rgba(10,6,22,.7);
+  position:relative;width:100%;height:100%;background:var(--bg);color:var(--ink);
+  font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;overflow:hidden;
+}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}
+#fb{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
+
+/* Scroll overlay: container không bắt chuột, chỉ phần chữ/điều khiển mới nhận → chạm xuyên xuống 3D */
+#scroll{position:absolute;inset:0;z-index:1;overflow-y:auto;overflow-x:hidden;padding-bottom:112px;scrollbar-width:none;pointer-events:none;background:transparent}
+#scroll::-webkit-scrollbar{display:none}
+#scroll .hit{pointer-events:auto}
+#scroll button,#scroll .sec,#scroll #greet-copy,#scroll .gridwrap{pointer-events:auto}
+
+#greet{position:relative;padding:44px 24px 0;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#greet-copy{flex:1;pointer-events:none!important}
+#date-row{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);text-shadow:var(--halo)}
+#date-row svg{color:var(--orange);flex:none}
+#hello{font-size:21px;font-weight:400;line-height:1.28;letter-spacing:-.01em;color:var(--ink);margin-top:6px;text-shadow:var(--halo)}
+#hello span{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:600;font-size:25px;color:var(--orange)}
+#scene-btn{width:38px;height:38px;border-radius:50%;background:rgba(16,13,29,.35);border:1px solid rgba(255,138,50,.4);color:var(--orange);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .2s}
+#scene-btn:active{transform:scale(.92)}
+#hero-space{height:372px;pointer-events:none}
+#hint3d{position:absolute;left:24px;right:24px;top:452px;text-align:center;font-size:11.5px;color:var(--mute);letter-spacing:.02em;text-shadow:var(--halo);pointer-events:none;transition:opacity .5s}
+
+.sec{position:relative;padding:0 24px;margin-top:36px}
+.sec.hero{margin-top:0}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sec-title{font-size:18px;font-weight:600;line-height:1.25;letter-spacing:-.012em;color:var(--ink);text-shadow:var(--halo)}
+.sec-kicker{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:6px;display:block;text-shadow:var(--halo)}
+.rune-div{display:flex;align-items:center;gap:12px;margin:30px 24px 0;opacity:.8;pointer-events:none}
+.rune-div::before,.rune-div::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(167,139,250,.45),transparent)}
+.rune-div svg{color:var(--violet);flex:none;filter:drop-shadow(0 0 6px rgba(167,139,250,.7))}
+
+/* Hero: tuổi + chỉ số */
+.age-wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.age{display:flex;align-items:flex-end;gap:14px}
+.age b{font-size:94px;font-weight:200;line-height:.84;letter-spacing:-.05em;color:var(--ink);font-variant-numeric:tabular-nums;text-shadow:var(--halo)}
+.age-meta{padding-bottom:8px;padding-left:12px;border-left:1.5px solid rgba(255,138,50,.6)}
+.age-meta strong{display:block;font-size:15px;font-weight:500;color:var(--ink);line-height:1.25;text-shadow:var(--halo)}
+.age-meta span{display:block;font-size:13px;color:var(--mute);margin-top:2px;text-shadow:var(--halo)}
+.season-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:var(--orange);padding:5px 10px;border-radius:99px;border:1px solid rgba(255,138,50,.4);margin-bottom:8px;text-shadow:var(--halo);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.season-tag i{width:5px;height:5px;border-radius:50%;background:var(--violet);box-shadow:0 0 8px var(--violet)}
+.stats{display:flex;margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stats div{flex:1;padding:15px 0}
+.stats div+div{padding-left:20px;border-left:1px solid var(--line)}
+.stats dt{font-size:11.5px;font-weight:500;color:var(--mute);letter-spacing:.02em;text-shadow:var(--halo)}
+.stats dd{font-size:28px;font-weight:300;line-height:1.18;letter-spacing:-.02em;color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums;text-shadow:var(--halo)}
+.stats small{font-size:12.5px;font-weight:500;color:var(--orange);margin-left:4px}
+
+/* Progress bar dùng chung */
+.life{margin-top:20px}
+.life-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.life-top span{font-size:12px;color:var(--mute);text-shadow:var(--halo)}
+.life-top strong{font-size:12px;font-weight:600;color:var(--orange);font-variant-numeric:tabular-nums;text-shadow:var(--halo)}
+.bar{height:4px;background:rgba(243,233,220,.14);border-radius:99px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,var(--violet) 0%,var(--orange) 100%);box-shadow:0 0 10px rgba(255,138,50,.55);transform-origin:0 50%;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.bar.done i{background:linear-gradient(90deg,var(--witch),#d7e8a0);box-shadow:0 0 12px rgba(168,201,108,.7)}
+
+/* Life Grid (không panel nền) */
+.tabs{display:flex;gap:2px}
+.tabs button{font:500 12.5px 'Be Vietnam Pro',sans-serif;color:var(--mute);background:none;border:0;padding:8px 9px;min-height:38px;cursor:pointer;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;text-shadow:var(--halo)}
+.tabs button.on{color:var(--orange);border-color:var(--orange);font-weight:600}
+.gridwrap{position:relative;margin-top:14px;padding:6px 0}
+#gc{display:block;width:100%;cursor:pointer}
+#cur{position:absolute;border-radius:50%;border:1.5px solid var(--orange);box-shadow:0 0 10px rgba(255,138,50,.7);pointer-events:none;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.65);opacity:.95}100%{transform:scale(2.1);opacity:0}}
+.grid-legend{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:11px;color:var(--mute);text-shadow:var(--halo)}
+.grid-legend span{display:inline-flex;align-items:center;gap:6px}
+.grid-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.cap{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.5;text-shadow:var(--halo)}
+
+/* Cảm xúc: icon bí ngô line-art */
+.moods{display:flex;justify-content:space-between;gap:4px;margin-top:16px}
+.mood-btn{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:58px;padding:4px 2px;color:var(--mute);font:500 11.5px 'Be Vietnam Pro',sans-serif;text-shadow:var(--halo);transition:color .2s,transform .2s}
+.mood-btn:active{transform:scale(.92)}
+.mood-btn .mi{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(243,233,220,.18);transition:all .28s cubic-bezier(.3,1.6,.5,1)}
+.mood-btn svg{width:34px;height:34px;overflow:visible}
+.mood-btn .body{fill:none;stroke:var(--orange);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.mood-btn .stem{fill:none;stroke:var(--witch);stroke-width:1.6;stroke-linecap:round}
+.mood-btn .face{fill:var(--moon);stroke:none}
+.mood-btn .faceS{fill:none;stroke:var(--moon);stroke-width:1.5;stroke-linecap:round}
+.mood-btn:hover .mi{transform:translateY(-2px);border-color:rgba(255,138,50,.6)}
+.mood-btn.sel{color:var(--orange);font-weight:600}
+.mood-btn.sel .mi{transform:translateY(-3px) scale(1.06);border-color:var(--orange);box-shadow:0 0 18px rgba(255,138,50,.55),inset 0 0 14px rgba(255,138,50,.22)}
+.mood-btn.sel .body{opacity:1}
+.mood-btn.sel .face{fill:#FFD9A0;filter:drop-shadow(0 0 3px #FF8A32)}
+.mood-btn.sel .faceS{stroke:#FFD9A0;filter:drop-shadow(0 0 3px #FF8A32)}
+.note{font-size:12px;color:var(--mute);margin-top:14px;min-height:18px;text-shadow:var(--halo)}
+.note b{color:var(--orange);font-weight:500}
+
+/* Lối tắt */
+.short-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;margin-top:10px}
+.short-btn{width:100%;display:flex;align-items:center;gap:11px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 2px;min-height:58px;cursor:pointer;color:var(--ink);transition:transform .18s,opacity .18s}
+.short-btn:active{transform:scale(.97);opacity:.78}
+.short-ic{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--violet);border:1px solid rgba(167,139,250,.35);transition:all .2s}
+.short-btn.magic .short-ic{color:var(--orange);border-color:rgba(255,138,50,.5)}
+.short-btn:hover .short-ic{transform:scale(1.07);box-shadow:0 0 12px rgba(167,139,250,.5)}
+.short-tx{min-width:0;flex:1}
+.short-tx strong{display:block;font-size:13.5px;font-weight:600;color:var(--ink);line-height:1.25;text-shadow:var(--halo)}
+.short-tx small{display:block;font-size:11px;color:var(--mute);margin-top:2px;line-height:1.3;text-shadow:var(--halo)}
+
+/* Mục tiêu + timeline */
+.goals{margin-top:14px}
+.goal{padding:14px 0 15px;border-bottom:1px solid var(--line)}
+.goal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.goal-copy{flex:1;min-width:0}
+.goal-copy strong{display:block;font-size:14px;font-weight:600;color:var(--ink);line-height:1.38;text-shadow:var(--halo)}
+.goal-copy small{display:block;font-size:12px;color:var(--mute);margin-top:2px;text-shadow:var(--halo)}
+.goal .bar{margin-top:11px}
+.goal-btn{flex:none;font:600 11.5px 'Be Vietnam Pro',sans-serif;color:var(--orange);background:rgba(255,138,50,.07);border:1px solid rgba(255,138,50,.5);border-radius:99px;padding:8px 14px;min-height:34px;cursor:pointer;transition:all .22s;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.goal-btn:hover{background:rgba(255,138,50,.18);border-color:var(--orange)}
+.goal-btn:active{transform:scale(.95)}
+.goal-btn[disabled]{color:#14180c;background:var(--witch);border-color:var(--witch);cursor:default;box-shadow:0 0 14px rgba(168,201,108,.5)}
+.timeline{position:relative;margin-top:16px;padding-left:20px}
+.timeline::before{content:"";position:absolute;left:5px;top:10px;bottom:14px;width:1px;background:linear-gradient(to bottom,rgba(167,139,250,.55),rgba(243,233,220,.12))}
+.tl-item{position:relative;padding:0 0 20px 14px}
+.tl-item:last-child{padding-bottom:4px}
+.tl-dot{position:absolute;left:-20px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:1.5px solid var(--mute)}
+.tl-item.hw .tl-dot{background:var(--orange);border-color:var(--violet);box-shadow:0 0 12px rgba(255,138,50,.8)}
+.tl-date{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-shadow:var(--halo)}
+.tl-item.hw .tl-date{color:var(--orange)}
+.tl-copy strong{display:block;font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.38;margin-top:4px;text-shadow:var(--halo)}
+.tl-copy small{display:block;font-size:12px;color:var(--mute);margin-top:3px;line-height:1.4;text-shadow:var(--halo)}
+
+/* Bottom nav (cố định, mờ nhẹ — không cuộn) */
+nav{position:absolute;left:0;right:0;bottom:0;height:78px;z-index:10;display:flex;justify-content:space-around;align-items:center;padding:4px 8px 14px;
+  background:rgba(16,13,29,.58);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);border-top:1px solid rgba(167,139,250,.2)}
+nav button{flex:1;position:relative;height:100%;background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:500 11px 'Be Vietnam Pro',sans-serif;color:var(--mute);transition:color .22s,transform .18s}
+nav button:active{transform:scale(.94)}
+nav button svg{width:20px;height:20px;transition:transform .24s cubic-bezier(.3,1.5,.5,1)}
+nav button::before{content:"";position:absolute;top:-5px;width:22px;height:2px;border-radius:2px;background:var(--orange);box-shadow:0 0 10px rgba(255,138,50,.9);opacity:0;transform:scaleX(.3);transition:.26s cubic-bezier(.2,.8,.2,1)}
+nav button.on{color:var(--orange);font-weight:600}
+nav button.on svg{transform:translateY(-1px)}
+nav button.on::before{opacity:1;transform:scaleX(1)}
+
+#toast{position:absolute;left:22px;right:22px;bottom:92px;z-index:15;background:rgba(36,22,55,.92);color:var(--ink);border:1px solid rgba(167,139,250,.4);padding:12px 16px;border-radius:12px;font-size:12.5px;font-weight:500;box-shadow:0 12px 28px rgba(0,0,0,.5);opacity:0;transform:translateY(10px);transition:.32s;pointer-events:none;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#toast.on{opacity:1;transform:none}
+#toast b{color:var(--orange);font-weight:600}
+
+.enter [data-e]{animation:rise .85s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*95ms + 240ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.enter .bar i.g{animation:grow 1.2s .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.still *,.still *::before{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+
+<aside id="panel">
+  <div class="badge">✦ DESIGN PREVIEW</div>
+  <h1>Enchanted Halloween Night</h1>
+  <p>Bản xem trước theme Halloween cao cấp cho LifeGrid, dùng khung cảnh 3D thật. Chưa tích hợp vào ứng dụng chính.</p>
+
+  <h3>Bảng màu</h3>
+  <div class="swatches">
+    <div class="sw"><i style="background:#100D1D"></i>#100D1D Midnight</div>
+    <div class="sw"><i style="background:#241637"></i>#241637 Mystic</div>
+    <div class="sw"><i style="background:#FF8A32"></i>#FF8A32 Pumpkin</div>
+    <div class="sw"><i style="background:#A78BFA"></i>#A78BFA Violet</div>
+    <div class="sw"><i style="background:#A8C96C"></i>#A8C96C Witch</div>
+    <div class="sw"><i style="background:#F3E9DC"></i>#F3E9DC Moonlight</div>
+  </div>
+
+  <h3>Điều khiển 3D</h3>
+  <label class="row">Hoạt ảnh<input type="checkbox" id="t-anim" checked></label>
+  <label class="row">Sương mù mặt đất<input type="checkbox" id="t-fog" checked></label>
+  <label class="row">Đàn dơi<input type="checkbox" id="t-bats" checked></label>
+
+  <h3>Chất lượng render</h3>
+  <div class="seg" id="qual"><button data-v="0">Thấp</button><button data-v="1" class="on">Vừa</button><button data-v="2">Cao</button></div>
+
+  <h3>Khung màn hình</h3>
+  <div class="seg" id="size"><button data-v="360x800">360×800</button><button data-v="390x844" class="on">390×844</button><button data-v="412x915">412×915</button><button data-v="430x932">430×932</button></div>
+
+  <h3>Thử nhanh hiệu ứng</h3>
+  <button class="pbtn" id="p-mood">Chọn cảm xúc ngẫu nhiên</button>
+  <button class="pbtn" id="p-mem">Lưu kỷ niệm (thắp đèn lồng)</button>
+  <button class="pbtn" id="p-magic">Hoàn thành mục tiêu (ma thuật)</button>
+  <button class="pbtn" id="replay">✦ Phát lại entrance animation</button>
+
+  <div class="hint-box">
+    <strong>Tương tác trực tiếp:</strong><br>
+    • Chạm <strong>bí ngô</strong>: nhảy lên, lửa bùng.<br>
+    • Chạm <strong>bóng ma</strong>: xoay vòng và hù.<br>
+    • Chạm <strong>cây cổ thụ</strong>: rung cành, dơi bay tản, đèn lồng đung đưa.<br>
+    • Kéo ngang vùng 3D để xoay góc nhìn, cuộn để nội dung trượt trên khung cảnh.<br><br>
+    <strong>Gắn chức năng:</strong> cảm xúc → bí ngô mới; lưu kỷ niệm → đèn lồng sáng; hoàn thành mục tiêu → ma thuật.
+  </div>
+</aside>
+
+<main class="stage">
+  <div id="shell">
+    <div id="phone">
+      <div id="app" class="enter">
+        <canvas id="cv"></canvas>
+        <img id="fb" alt="">
+
+        <div id="scroll">
+          <header id="greet">
+            <div id="greet-copy">
+              <div id="date-row" data-e style="--i:0">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                <span id="date"></span>
+              </div>
+              <h1 id="hello" data-e style="--i:1"></h1>
+            </div>
+            <button id="scene-btn" title="Tuỳ chỉnh hiển thị" aria-label="Tuỳ chỉnh hiển thị" data-e style="--i:1">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#100D1D"/><circle cx="15" cy="12" r="2" fill="#100D1D"/><circle cx="10" cy="18" r="2" fill="#100D1D"/></svg>
+            </button>
+          </header>
+          <div id="hero-space"></div>
+          <div id="hint3d">Chạm vào bí ngô, bóng ma hoặc cây cổ thụ</div>
+
+          <section class="sec hero">
+            <div class="age-wrap" data-e style="--i:2">
+              <div class="age"><b>30</b><div class="age-meta"><strong>tuổi</strong><span>7 tháng</span></div></div>
+              <div class="season-tag"><i></i>Halloween 2026</div>
+            </div>
+            <dl class="stats" data-e style="--i:3">
+              <div><dt>Thời gian đã sống</dt><dd>11.174<small>ngày</small></dd></div>
+              <div><dt>Hành trình năm 2026</dt><dd>83<small>%</small></dd></div>
+            </dl>
+            <div class="life" data-e style="--i:4">
+              <div class="life-top"><span>Tiến độ mốc cuộc đời 90 năm</span><strong>34%</strong></div>
+              <div class="bar"><i class="g" style="width:34%"></i></div>
+            </div>
+          </section>
+
+          <div class="rune-div"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+
+          <section class="sec" id="gridsec">
+            <div class="sec-head">
+              <h2 class="sec-title">Life Grid</h2>
+              <div class="tabs" id="tabs"><button data-m="day">Ngày</button><button data-m="week">Tuần</button><button data-m="month">Tháng</button><button data-m="year">Năm</button></div>
+            </div>
+            <div class="gridwrap" id="gridwrap"><canvas id="gc"></canvas><div id="cur"></div></div>
+            <div class="grid-legend">
+              <span><i style="background:rgba(243,233,220,.55)"></i>Đã qua</span>
+              <span><i style="background:#FF8A32;box-shadow:0 0 6px #FF8A32"></i>Hiện tại</span>
+              <span><i style="background:#A78BFA;box-shadow:0 0 6px #A78BFA"></i>Kỷ niệm</span>
+              <span><i style="background:rgba(243,233,220,.16)"></i>Tương lai</span>
+            </div>
+            <p class="cap" id="cap"></p>
+          </section>
+
+          <div class="rune-div"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+
+          <section class="sec" id="moodsec">
+            <span class="sec-kicker">Nhật ký cảm xúc</span>
+            <h2 class="sec-title">Hôm nay bạn thế nào?</h2>
+            <div class="moods" id="moods"></div>
+            <p class="note" id="mnote">Chọn một cảm xúc để thắp một quả bí ngô mới trong khu vườn đêm nay.</p>
+          </section>
+
+          <div class="rune-div"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+
+          <section class="sec">
+            <h2 class="sec-title">Lối tắt</h2>
+            <div class="short-grid" id="short"></div>
+          </section>
+
+          <div class="rune-div"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+
+          <section class="sec">
+            <span class="sec-kicker">Mục tiêu</span>
+            <h2 class="sec-title">Hôm nay bạn đang theo đuổi</h2>
+            <div class="goals" id="goals"></div>
+          </section>
+
+          <div class="rune-div"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></div>
+
+          <section class="sec">
+            <h2 class="sec-title">Sắp tới</h2>
+            <div class="timeline" id="ups"></div>
+          </section>
+        </div>
+
+        <nav id="nav">
+          <button class="on" data-n="life"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Cuộc đời</button>
+          <button data-n="journey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>Hành trình</button>
+          <button data-n="insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/></svg>Thống kê</button>
+          <button data-n="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Cài đặt</button>
+        </nav>
+        <div id="toast"></div>
+      </div>
+    </div>
+  </div>
+</main>

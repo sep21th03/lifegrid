@@ -13,6 +13,7 @@ import {
 } from '../theme/tokens';
 import { typography } from '../theme/typography';
 import { Illustration3D, Illustration3DName } from './Illustration3D';
+import { SpringMoodArtwork } from './SpringMoodArtwork';
 import { PressableScale } from './v2/PressableScale';
 
 export const MOOD_ORDER: PixelMoodId[] = [
@@ -29,6 +30,19 @@ export const MOOD_3D_MAP: Record<PixelMoodId, Illustration3DName> = {
   neutral: 'mood_neutral',
   tired: 'mood_tired',
   difficult: 'mood_difficult',
+};
+
+export const MoodArtwork: React.FC<{ mood: PixelMoodId; size?: number }> = ({
+  mood,
+  size = 44,
+}) => {
+  const { activeSeasonalTheme } = useAppTheme();
+
+  return activeSeasonalTheme?.id === 'spring' ? (
+    <SpringMoodArtwork mood={mood} size={size} />
+  ) : (
+    <Illustration3D name={MOOD_3D_MAP[mood]} size={size} />
+  );
 };
 
 export const MoodIcon: React.FC<{
@@ -94,10 +108,7 @@ export const MoodSelector: React.FC<MoodSelectorProps> = ({
               },
             ]}
           >
-            <Illustration3D
-              name={MOOD_3D_MAP[mood]}
-              size={compact ? 38 : 44}
-            />
+            <MoodArtwork mood={mood} size={compact ? 38 : 44} />
             <Text
               numberOfLines={1}
               style={[

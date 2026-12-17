@@ -278,6 +278,107 @@ export const SettingsScreen: React.FC = () => {
           <View style={styles.inlineNavRow}>
             <View style={styles.rowTextStack}>
               <Text style={[typography.body, { color: colors.textPrimary }]}>
+                {i18n.language.startsWith('vi')
+                  ? 'Khung cảnh 3D tương tác'
+                  : 'Interactive 3D Scene'}
+              </Text>
+              <Text style={[typography.caption, { color: colors.textTertiary }]}>
+                {i18n.language.startsWith('vi')
+                  ? 'Hiển thị cây thông, người tuyết & hộp quà 3D trên Trang chủ'
+                  : 'Interactive holiday 3D scene on Home'}
+              </Text>
+            </View>
+            <AppSwitch
+              value={seasonalPrefs.scene3dEnabled ?? true}
+              onValueChange={scene3dEnabled =>
+                updateSeasonal({ scene3dEnabled })
+              }
+            />
+          </View>
+
+          <Divider verticalMargin={spacing.xs} />
+
+          <View style={styles.inlineNavRow}>
+            <View style={styles.rowTextStack}>
+              <Text style={[typography.body, { color: colors.textPrimary }]}>
+                {i18n.language.startsWith('vi')
+                  ? 'Hiệu ứng tuyết rơi 3D'
+                  : '3D Falling Snow'}
+              </Text>
+            </View>
+            <AppSwitch
+              value={seasonalPrefs.snowEnabled ?? true}
+              onValueChange={snowEnabled => updateSeasonal({ snowEnabled })}
+            />
+          </View>
+
+          <Divider verticalMargin={spacing.xs} />
+
+          <View style={styles.inlineNavRow}>
+            <View style={styles.rowTextStack}>
+              <Text style={[typography.body, { color: colors.textPrimary }]}>
+                {i18n.language.startsWith('vi')
+                  ? 'Nền 3D trong suốt khi cuộn'
+                  : 'Transparent 3D scroll background'}
+              </Text>
+              <Text style={[typography.caption, { color: colors.textTertiary }]}>
+                {i18n.language.startsWith('vi')
+                  ? 'Chỉ áp dụng cho theme Mùa thu: giữ hồ nước 3D làm nền khi cuộn'
+                  : 'Autumn theme only: keep the 3D lake fixed behind scrolling content'}
+              </Text>
+            </View>
+            <AppSwitch
+              value={seasonalPrefs.transparentScrollBg ?? false}
+              onValueChange={transparentScrollBg =>
+                updateSeasonal({ transparentScrollBg })
+              }
+            />
+          </View>
+
+          <Divider verticalMargin={spacing.xs} />
+
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>
+            {i18n.language.startsWith('vi')
+              ? 'Chất lượng đồ hoạ 3D'
+              : '3D Render Quality'}
+          </Text>
+          <SegmentedControl
+            value={
+              seasonalPrefs.sceneQualityAuto === false
+                ? (String(seasonalPrefs.sceneQuality ?? 0) as '0' | '1' | '2')
+                : 'auto'
+            }
+            options={[
+              {
+                value: 'auto',
+                label: i18n.language.startsWith('vi') ? 'Tự động' : 'Auto',
+              },
+              {
+                value: '0',
+                label: i18n.language.startsWith('vi') ? 'Thấp' : 'Low',
+              },
+              {
+                value: '1',
+                label: i18n.language.startsWith('vi') ? 'Vừa' : 'Medium',
+              },
+              {
+                value: '2',
+                label: i18n.language.startsWith('vi') ? 'Cao' : 'High',
+              },
+            ]}
+            onChange={v =>
+              updateSeasonal({
+                sceneQualityAuto: v === 'auto',
+                ...(v === 'auto' ? {} : { sceneQuality: Number(v) as 0 | 1 | 2 }),
+              })
+            }
+          />
+
+          <Divider verticalMargin={spacing.xs} />
+
+          <View style={styles.inlineNavRow}>
+            <View style={styles.rowTextStack}>
+              <Text style={[typography.body, { color: colors.textPrimary }]}>
                 {t('seasonal.debugModeTitle')}
               </Text>
               <Text style={[typography.caption, { color: colors.textTertiary }]}>

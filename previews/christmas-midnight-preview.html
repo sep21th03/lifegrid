@@ -1,0 +1,1334 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LifeGrid — Christmas Midnight Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{
+  --stage-bg:#051014;
+  --panel-bg:#0B1E24;
+  --panel-ink:#E9E3D7;
+  --panel-mute:#829D97;
+  --panel-line:rgba(221,187,119,0.16);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:radial-gradient(circle at 68% 35%, #0D272D 0%, #051014 70%);
+  color:var(--panel-ink);
+  font:400 13.5px/1.5 'Be Vietnam Pro',system-ui,-apple-system,sans-serif;
+  display:flex;
+  overflow:hidden;
+}
+
+/* ===== REVIEW PANEL (OUTSIDE APP) ===== */
+#panel{
+  width:270px;flex:none;padding:24px 20px;
+  background:var(--panel-bg);
+  border-right:1px solid var(--panel-line);
+  overflow-y:auto;
+}
+#panel .badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:#DDBB77;margin-bottom:8px;
+}
+#panel h1{font:600 17px/1.3 'Be Vietnam Pro',sans-serif;color:#F5EBD8;margin-bottom:4px}
+#panel p{font-size:12px;color:var(--panel-mute);margin-bottom:18px;line-height:1.5}
+#panel h3{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#91ADA7;margin:18px 0 8px}
+.swatches{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:6px}
+.sw{display:flex;align-items:center;gap:6px;font-size:10.5px;color:#C8D7D3;background:rgba(255,255,255,0.03);padding:5px 6px;border-radius:6px;border:1px solid rgba(255,255,255,0.05)}
+.sw i{width:12px;height:12px;border-radius:3px;flex:none;border:1px solid rgba(255,255,255,0.16)}
+.row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--panel-line);font-size:12.5px;color:#E9E3D7}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.pbtn{
+  font:500 11.5px 'Be Vietnam Pro',sans-serif;color:#C8D7D3;
+  background:rgba(255,255,255,0.02);border:1px solid var(--panel-line);
+  border-radius:8px;padding:7px 10px;cursor:pointer;transition:.2s;
+}
+.seg button:hover,.pbtn:hover{border-color:#DDBB77;color:#F5EBD8}
+.seg button.on{background:#DDBB77;color:#081C22;border-color:#DDBB77;font-weight:600}
+.pbtn{width:100%;margin-top:12px;padding:10px;color:#DDBB77}
+.hint-box{margin-top:16px;padding:12px;border-radius:10px;background:rgba(16,45,41,0.55);border:1px solid rgba(221,187,119,0.14);font-size:11.5px;color:#91ADA7;line-height:1.55}
+.hint-box strong{color:#F5EBD8;font-weight:600}
+input[type=checkbox]{
+  width:36px;height:20px;appearance:none;background:rgba(145,173,167,0.22);
+  border-radius:20px;position:relative;cursor:pointer;transition:background .2s;
+}
+input[type=checkbox]::after{
+  content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;
+  border-radius:50%;background:#F5EBD8;transition:transform .2s;
+}
+input[type=checkbox]:checked{background:#DDBB77}
+input[type=checkbox]:checked::after{transform:translateX(16px);background:#081C22}
+
+.stage{flex:1;min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden;padding:16px}
+#shell{position:relative}
+#phone{
+  position:absolute;left:0;top:0;transform-origin:0 0;
+  border-radius:42px;overflow:hidden;
+  box-shadow:0 0 0 8px #040B0E, 0 0 0 9px rgba(221,187,119,0.18), 0 34px 80px rgba(0,0,0,.62);
+}
+@media(max-width:780px){
+  body{flex-direction:column;overflow:auto}
+  #panel{width:100%;max-height:36vh;border-right:0;border-bottom:1px solid var(--panel-line)}
+  .stage{min-height:760px}
+}
+
+/* ================================================================
+   LIFEGRID — CHRISTMAS MIDNIGHT DESIGN SYSTEM
+   ================================================================ */
+#app{
+  --bg:#081C22;
+  --bg2:#102D29;
+  --ink:#F5EBD8;
+  --mute:#91ADA7;
+  --gold:#DDBB77;
+  --gold-soft:rgba(221,187,119,0.14);
+  --red:#B83D4B;
+  --red-soft:rgba(184,61,75,0.18);
+  --line:rgba(221,187,119,0.14);
+  --line-subtle:rgba(145,173,167,0.14);
+
+  position:relative;width:100%;height:100%;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;
+  overflow:hidden;
+}
+
+/* Deep midnight ambient radial layers that persist across the whole scroll */
+#app::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(16,45,41,0.92) 0%, transparent 72%),
+    radial-gradient(ellipse 70% 35% at 88% 68%, rgba(16,45,41,0.55) 0%, transparent 70%),
+    radial-gradient(ellipse 65% 28% at 10% 92%, rgba(184,61,75,0.08) 0%, transparent 70%);
+}
+
+#scroll{
+  position:relative;z-index:1;
+  height:100%;overflow-y:auto;overflow-x:hidden;
+  padding-bottom:108px;scrollbar-width:none;
+  scroll-behavior:smooth;
+}
+#scroll::-webkit-scrollbar{display:none}
+
+/* Subtle Christmas botanical edge silhouettes along scrolled sections */
+.edge-decor{
+  position:absolute;pointer-events:none;z-index:0;opacity:.14;
+}
+.edge-decor.right-1{right:-12px;top:640px;width:110px;height:180px}
+.edge-decor.left-2{left:-16px;top:1140px;width:104px;height:170px}
+.edge-decor.right-3{right:-10px;top:1560px;width:96px;height:150px}
+
+/* ---------- 1. 3D HERO STAGE ---------- */
+#scene{
+  position:relative;height:434px;
+  background:radial-gradient(ellipse 92% 66% at 50% 46%, #143A39 0%, #0B252A 54%, #081C22 100%);
+  overflow:hidden;
+}
+/* Twinkling ambient midnight stars in upper sky */
+.sky-stars{
+  position:absolute;inset:0 0 58% 0;pointer-events:none;z-index:1;
+}
+.sky-stars span{
+  position:absolute;border-radius:50%;background:#F5EBD8;
+  animation:starTwinkle var(--d,3.4s) ease-in-out infinite;
+  animation-delay:var(--dl,0s);
+}
+@keyframes starTwinkle{
+  0%,100%{opacity:.18;transform:scale(.85)}
+  50%{opacity:.85;transform:scale(1.2)}
+}
+/* Warm atmospheric golden glow behind tree */
+#scene-aura{
+  position:absolute;left:50%;top:56%;width:320px;height:260px;
+  transform:translate(-52%,-50%);
+  background:radial-gradient(circle, rgba(221,187,119,0.16) 0%, rgba(184,61,75,0.06) 45%, transparent 72%);
+  pointer-events:none;z-index:1;
+}
+#cvw{
+  position:absolute;inset:0;z-index:2;
+  -webkit-mask-image:linear-gradient(#000 72%, rgba(0,0,0,0.65) 84%, transparent 100%);
+  mask-image:linear-gradient(#000 72%, rgba(0,0,0,0.65) 84%, transparent 100%);
+  will-change:transform;
+}
+#cv,#fb{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;display:block}
+#fb{display:none;pointer-events:none}
+
+/* Seamless midnight mist blending snow floor directly into #081C22 */
+#scene-mist{
+  position:absolute;left:0;right:0;bottom:0;height:148px;z-index:3;pointer-events:none;
+  background:linear-gradient(
+    to bottom,
+    rgba(8,28,34,0) 0%,
+    rgba(8,28,34,0.28) 32%,
+    rgba(8,28,34,0.78) 66%,
+    #081C22 96%,
+    #081C22 100%
+  );
+}
+
+/* Refined Top Status Bar + Greeting (NEVER overlaps 3D star!) */
+#greet{
+  position:absolute;left:24px;right:24px;top:40px;z-index:4;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  pointer-events:none;
+}
+#greet-copy{flex:1}
+#date-row{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--mute);
+}
+#date-row svg{color:var(--gold);flex:none}
+#hello{
+  font-size:21px;font-weight:500;line-height:1.28;letter-spacing:-.015em;
+  color:var(--ink);margin-top:6px;
+}
+#hello span{color:var(--gold);font-weight:600}
+#scene-btn{
+  pointer-events:auto;
+  width:38px;height:38px;border-radius:50%;
+  background:rgba(16,45,41,0.58);
+  border:1px solid rgba(221,187,119,0.24);
+  color:var(--gold);
+  display:grid;place-items:center;cursor:pointer;
+  transition:transform .2s, background .2s;
+}
+#scene-btn:active{transform:scale(.92)}
+
+/* Floating editorial wish caption when opening the 3D gift */
+#wish{
+  position:absolute;left:24px;right:24px;bottom:22px;z-index:5;
+  text-align:center;font-size:13.5px;font-weight:400;line-height:1.45;
+  color:var(--ink);
+  text-shadow:0 2px 14px rgba(8,28,34,0.95);
+  pointer-events:none;opacity:0;transform:translateY(8px);transition:.45s;
+}
+#wish.on{opacity:1;transform:none}
+
+/* ---------- SECTION LAYOUT & ORNAMENT DIVIDERS ---------- */
+.sec{position:relative;z-index:2;padding:0 24px;margin-top:34px}
+.sec.hero{margin-top:-10px}
+.orn-div{
+  display:flex;align-items:center;gap:12px;margin:28px 24px 0;opacity:.7;
+}
+.orn-div::before,.orn-div::after{
+  content:"";flex:1;height:1px;
+  background:linear-gradient(90deg, transparent, rgba(221,187,119,0.28), transparent);
+}
+.orn-div svg{color:var(--gold);flex:none}
+
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sec-title{
+  font-size:18px;font-weight:600;line-height:1.25;letter-spacing:-.015em;
+  color:var(--ink);
+}
+.sec-kicker{
+  font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:6px;display:block;
+}
+
+/* ---------- 2. HERO AGE & STATS ---------- */
+.age-wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.age{display:flex;align-items:flex-end;gap:14px}
+.age b{
+  font-size:94px;font-weight:200;line-height:.84;letter-spacing:-.05em;
+  color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.age-meta{
+  padding-bottom:8px;padding-left:12px;
+  border-left:1.5px solid rgba(221,187,119,0.45);
+}
+.age-meta strong{display:block;font-size:15px;font-weight:500;color:var(--ink);line-height:1.25}
+.age-meta span{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+.season-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:500;color:var(--gold);
+  padding:5px 10px;border-radius:99px;
+  background:rgba(16,45,41,0.75);
+  border:1px solid rgba(221,187,119,0.22);
+  margin-bottom:8px;
+}
+.season-tag i{width:5px;height:5px;border-radius:50%;background:var(--red)}
+
+.stats{
+  display:flex;margin-top:26px;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line-subtle);
+}
+.stats div{flex:1;padding:15px 0}
+.stats div+div{padding-left:20px;border-left:1px solid var(--line)}
+.stats dt{font-size:11.5px;font-weight:500;color:var(--mute);letter-spacing:.02em}
+.stats dd{
+  font-size:28px;font-weight:300;line-height:1.18;letter-spacing:-.02em;
+  color:var(--ink);margin-top:4px;font-variant-numeric:tabular-nums;
+}
+.stats small{font-size:12.5px;font-weight:500;color:var(--gold);margin-left:4px}
+
+.life{margin-top:20px}
+.life-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.life-top span{font-size:12px;color:var(--mute)}
+.life-top strong{font-size:12px;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums}
+.bar{height:4px;background:rgba(145,173,167,0.16);border-radius:99px;position:relative;overflow:hidden}
+.bar i{
+  position:absolute;left:0;top:0;bottom:0;border-radius:99px;
+  background:linear-gradient(90deg, var(--red) 0%, var(--gold) 100%);
+  transform-origin:0 50%;
+}
+
+/* ---------- 3. LIFE GRID (CALM LUMINOUS MIDNIGHT) ---------- */
+.tabs{display:flex;gap:2px}
+.tabs button{
+  font:500 12.5px 'Be Vietnam Pro',sans-serif;
+  color:var(--mute);background:none;border:0;
+  padding:8px 9px;min-height:38px;cursor:pointer;
+  border-bottom:2px solid transparent;transition:color .2s,border-color .2s;
+}
+.tabs button.on{color:var(--gold);border-color:var(--gold);font-weight:600}
+#gridwrap{
+  position:relative;margin-top:14px;
+  padding:14px 12px;border-radius:16px;
+  background:rgba(16,45,41,0.42);
+  border:1px solid rgba(221,187,119,0.1);
+}
+#gc{display:block;width:100%;cursor:pointer}
+#cur{
+  position:absolute;border-radius:50%;
+  border:1.5px solid var(--gold);
+  box-shadow:0 0 10px rgba(221,187,119,0.65);
+  pointer-events:none;
+  animation:goldPulse 2.2s ease-out infinite;
+}
+@keyframes goldPulse{
+  0%{transform:scale(.65);opacity:.95}
+  100%{transform:scale(2.1);opacity:0}
+}
+.grid-legend{
+  display:flex;align-items:center;flex-wrap:wrap;gap:14px;
+  margin-top:12px;font-size:11px;color:var(--mute);
+}
+.grid-legend span{display:inline-flex;align-items:center;gap:6px}
+.grid-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.cap{font-size:12px;color:var(--mute);margin-top:8px;line-height:1.5}
+
+/* ---------- 4. MOOD SELECTION (LUXURY 3D GLASS BAUBLES) ---------- */
+.mood-sub{font-size:12px;color:var(--mute);margin-top:4px}
+.moods{
+  display:flex;justify-content:space-between;gap:6px;margin-top:18px;
+}
+.mood-btn{
+  background:none;border:0;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+  min-width:58px;padding:4px 2px;color:var(--mute);
+  font:500 11.5px 'Be Vietnam Pro',sans-serif;
+  transition:color .2s, transform .2s;
+}
+.mood-btn:active{transform:scale(.92)}
+.mood-btn.sel{color:var(--gold);font-weight:600}
+
+.bauble-wrap{
+  position:relative;width:44px;height:48px;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+}
+/* Metallic gold crown cap on each 3D glass ornament */
+.bauble-cap{
+  width:11px;height:6px;border-radius:2px 2px 1px 1px;
+  background:linear-gradient(90deg, #9C7A3C, #F6DDA0 48%, #B58C43);
+  margin-bottom:-2px;z-index:2;position:relative;
+  box-shadow:0 1px 2px rgba(0,0,0,0.45);
+}
+.bauble-cap::before{
+  content:"";position:absolute;left:50%;top:-4px;transform:translateX(-50%);
+  width:6px;height:5px;border:1.5px solid #DDBB77;border-radius:50%;
+}
+.bauble-orb{
+  width:40px;height:40px;border-radius:50%;position:relative;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.22) 18%, transparent 42%),
+    radial-gradient(circle at 72% 78%, rgba(221,187,119,0.28) 0%, transparent 45%),
+    radial-gradient(circle at 50% 50%, var(--c1) 0%, var(--c2) 72%, var(--c3) 100%);
+  box-shadow:
+    inset -5px -7px 12px rgba(0,0,0,0.42),
+    inset 3px 3px 6px rgba(255,255,255,0.24),
+    0 8px 16px rgba(0,0,0,0.38);
+  transition:transform .28s cubic-bezier(.3,1.6,.5,1), box-shadow .28s;
+}
+/* Glass rim light */
+.bauble-orb::after{
+  content:"";position:absolute;inset:1px;border-radius:50%;
+  border:1px solid rgba(255,255,255,0.18);pointer-events:none;
+}
+.mood-btn:hover .bauble-orb{transform:translateY(-3px)}
+.mood-btn.sel .bauble-orb{
+  transform:translateY(-3px) scale(1.06);
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--gold),
+    0 0 20px rgba(221,187,119,0.42),
+    inset -5px -7px 12px rgba(0,0,0,0.4),
+    inset 3px 3px 6px rgba(255,255,255,0.3);
+}
+.note{
+  font-size:12px;color:var(--mute);margin-top:14px;min-height:18px;
+  display:flex;align-items:center;gap:6px;
+}
+.note b{color:var(--gold);font-weight:500}
+
+/* Flying bauble animation particle */
+.fly-orb{
+  position:absolute;width:24px;height:24px;border-radius:50%;z-index:20;
+  pointer-events:none;
+  box-shadow:0 0 18px rgba(221,187,119,0.75), inset -3px -4px 6px rgba(0,0,0,0.35);
+}
+
+/* ---------- 5. SHORTCUTS (2-COL CLEAN ICONS, ZERO CARDS) ---------- */
+.short-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  column-gap:22px;margin-top:10px;
+}
+.short-btn{
+  width:100%;display:flex;align-items:center;gap:11px;
+  text-align:left;background:none;border:0;
+  border-bottom:1px solid var(--line-subtle);
+  padding:14px 2px;min-height:58px;cursor:pointer;
+  color:var(--ink);transition:transform .18s ease, opacity .18s ease;
+}
+.short-btn:active{transform:scale(.97);opacity:.78}
+.short-ic{
+  width:32px;height:32px;border-radius:10px;flex:none;
+  display:grid;place-items:center;
+  color:var(--gold);
+  background:rgba(16,45,41,0.52);
+  transition:background .2s, transform .2s;
+}
+.short-btn.festive .short-ic{color:#F5EBD8;background:rgba(184,61,75,0.28)}
+.short-btn:hover .short-ic{transform:scale(1.06);background:rgba(221,187,119,0.16)}
+.short-tx{min-width:0;flex:1}
+.short-tx strong{
+  display:block;font-size:13.5px;font-weight:600;color:var(--ink);
+  line-height:1.25;
+}
+.short-tx small{
+  display:block;font-size:11px;font-weight:400;color:var(--mute);
+  margin-top:2px;line-height:1.3;
+}
+
+/* ---------- 6. UPCOMING EVENTS (MINIMAL TIMELINE) ---------- */
+.timeline{
+  position:relative;margin-top:16px;padding-left:20px;
+}
+.timeline::before{
+  content:"";position:absolute;left:5px;top:10px;bottom:14px;width:1px;
+  background:linear-gradient(to bottom, rgba(221,187,119,0.42), rgba(145,173,167,0.14));
+}
+.tl-item{
+  position:relative;padding:0 0 20px 14px;
+}
+.tl-item:last-child{padding-bottom:4px}
+.tl-dot{
+  position:absolute;left:-20px;top:6px;width:11px;height:11px;border-radius:50%;
+  background:var(--bg);border:1.5px solid var(--mute);
+}
+.tl-item.xmas .tl-dot{
+  background:var(--red);border-color:var(--gold);
+  box-shadow:0 0 12px rgba(221,187,119,0.6);
+}
+.tl-item.goal .tl-dot{border-color:var(--gold)}
+
+.tl-date{
+  font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--mute);display:flex;align-items:center;gap:8px;
+}
+.tl-item.xmas .tl-date{color:var(--gold)}
+.tl-body{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  margin-top:4px;
+}
+.tl-copy{flex:1;min-width:0}
+.tl-copy strong{
+  display:block;font-size:14.5px;font-weight:600;color:var(--ink);
+  line-height:1.38; /* Full title, NEVER truncated! */
+}
+.tl-copy small{
+  display:block;font-size:12px;color:var(--mute);margin-top:3px;line-height:1.4;
+}
+
+/* Special editorial highlight for Christmas event */
+.tl-item.xmas .tl-xmas-panel{
+  margin-top:4px;padding:12px 14px;border-radius:12px;
+  background:linear-gradient(135deg, rgba(16,45,41,0.92) 0%, rgba(184,61,75,0.16) 100%);
+  border-left:2px solid var(--gold);
+}
+.xmas-pill{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:10.5px;font-weight:600;color:#F5EBD8;
+  background:rgba(184,61,75,0.42);padding:3px 8px;border-radius:99px;
+}
+
+.goal-btn{
+  flex:none;margin-top:2px;
+  font:600 11.5px 'Be Vietnam Pro',sans-serif;
+  color:var(--gold);background:rgba(221,187,119,0.08);
+  border:1px solid rgba(221,187,119,0.45);
+  border-radius:99px;padding:8px 14px;min-height:34px;cursor:pointer;
+  transition:all .22s ease;white-space:nowrap;
+}
+.goal-btn:hover{background:rgba(221,187,119,0.18);border-color:var(--gold)}
+.goal-btn:active{transform:scale(.95)}
+.goal-btn[disabled]{
+  color:#081C22;background:var(--gold);border-color:var(--gold);
+  cursor:default;
+}
+
+/* ---------- 7. BOTTOM NAVIGATION (4 TABS + ICONS + GOLD ACTIVE) ---------- */
+nav{
+  position:absolute;left:0;right:0;bottom:0;height:78px;z-index:10;
+  display:flex;justify-content:space-around;align-items:center;
+  padding:4px 8px 14px;
+  background:rgba(8,28,34,0.92);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-top:1px solid rgba(221,187,119,0.14);
+}
+nav button{
+  flex:1;position:relative;height:100%;
+  background:none;border:0;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  font:500 11px 'Be Vietnam Pro',sans-serif;
+  color:var(--mute);transition:color .22s ease, transform .18s ease;
+}
+nav button:active{transform:scale(.94)}
+nav button svg{width:20px;height:20px;transition:transform .24s cubic-bezier(.3,1.5,.5,1)}
+nav button::before{
+  content:"";position:absolute;top:-5px;width:22px;height:2px;border-radius:2px;
+  background:var(--gold);box-shadow:0 0 10px rgba(221,187,119,0.8);
+  opacity:0;transform:scaleX(.3);transition:.26s cubic-bezier(.2,.8,.2,1);
+}
+nav button.on{color:var(--gold);font-weight:600}
+nav button.on svg{transform:translateY(-1px)}
+nav button.on::before{opacity:1;transform:scaleX(1)}
+
+/* ---------- TOAST ---------- */
+#toast{
+  position:absolute;left:22px;right:22px;bottom:92px;z-index:15;
+  background:#102D29;color:var(--ink);
+  border:1px solid rgba(221,187,119,0.34);
+  padding:12px 16px;border-radius:12px;font-size:12.5px;font-weight:500;
+  box-shadow:0 12px 28px rgba(0,0,0,0.45);
+  opacity:0;transform:translateY(10px);transition:.32s;pointer-events:none;
+}
+#toast.on{opacity:1;transform:none}
+
+/* ---------- ENTRANCE ANIMATIONS ---------- */
+.enter [data-e]{animation:rise .85s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*95ms + 240ms)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.enter .bar i{animation:grow 1.2s .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+.still *,.still *::before{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+
+<!-- ===== REVIEW PANEL (OUTSIDE APP) ===== -->
+<aside id="panel">
+  <div class="badge">✦ DESIGN PREVIEW</div>
+  <h1>Christmas Midnight</h1>
+  <p>Bản xem trước hệ thống visual design hoàn chỉnh cho LifeGrid trước khi đưa vào mã nguồn ứng dụng.</p>
+
+  <h3>Hệ màu chủ đạo</h3>
+  <div class="swatches">
+    <div class="sw"><i style="background:#081C22"></i>#081C22</div>
+    <div class="sw"><i style="background:#102D29"></i>#102D29</div>
+    <div class="sw"><i style="background:#F5EBD8"></i>#F5EBD8</div>
+    <div class="sw"><i style="background:#91ADA7"></i>#91ADA7</div>
+    <div class="sw"><i style="background:#DDBB77"></i>#DDBB77</div>
+    <div class="sw"><i style="background:#B83D4B"></i>#B83D4B</div>
+  </div>
+
+  <h3>Điều khiển 3D & Hiệu ứng</h3>
+  <label class="row">Hoạt ảnh<input type="checkbox" id="t-anim" checked></label>
+  <label class="row">Tuyết rơi 3D<input type="checkbox" id="t-snow" checked></label>
+  <label class="row">Khung cảnh 3D<input type="checkbox" id="t-3d" checked></label>
+
+  <h3>Chất lượng render 3D</h3>
+  <div class="seg" id="qual">
+    <button data-v="0">Thấp</button>
+    <button data-v="1" class="on">Vừa</button>
+    <button data-v="2">Cao</button>
+  </div>
+
+  <h3>Khung màn hình</h3>
+  <div class="seg" id="size">
+    <button data-v="360x800">360×800</button>
+    <button data-v="390x844" class="on">390×844</button>
+    <button data-v="412x915">412×915</button>
+    <button data-v="430x932">430×932</button>
+  </div>
+
+  <button class="pbtn" id="replay">✦ Phát lại entrance animation</button>
+
+  <div class="hint-box">
+    <strong>Thử tương tác trực tiếp:</strong><br>
+    • Chạm <strong>cây thông</strong>, <strong>ngôi sao</strong>, <strong>người tuyết</strong> hoặc <strong>hộp quà</strong>.<br>
+    • Vuốt ngang vùng 3D để xoay góc nhìn.<br>
+    • Chọn <strong>quả châu cảm xúc</strong> để xem quả châu bay lên treo trên cây.<br>
+    • Bấm <strong>Hoàn thành</strong> ở mục tiêu để thắp sao.
+  </div>
+</aside>
+
+<!-- ===== INTERACTIVE PHONE PREVIEW ===== -->
+<main class="stage">
+  <div id="shell">
+    <div id="phone">
+      <div id="app" class="enter">
+        <div id="scroll">
+
+          <!-- Subtle Christmas pine botanical silhouettes along deep scrolled sections -->
+          <svg class="edge-decor right-1" viewBox="0 0 110 180" fill="none">
+            <path d="M108 12C82 32 66 58 58 92M106 38C88 46 76 54 68 66M104 68C86 72 72 80 62 94M106 100C90 100 78 106 68 118" stroke="#DDBB77" stroke-width="1.2" stroke-linecap="round"/>
+            <circle cx="58" cy="92" r="2.2" fill="#B83D4B"/>
+            <path d="M40 28L42 33L47 35L42 37L40 42L38 37L33 35L38 33Z" fill="#DDBB77"/>
+          </svg>
+          <svg class="edge-decor left-2" viewBox="0 0 104 170" fill="none">
+            <path d="M2 20C28 40 42 64 48 98M4 46C22 52 34 60 40 72M4 78C22 80 34 88 44 100" stroke="#91ADA7" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M62 126L63.5 130L67.5 131.5L63.5 133L62 137L60.5 133L56.5 131.5L60.5 130Z" fill="#DDBB77"/>
+          </svg>
+          <svg class="edge-decor right-3" viewBox="0 0 96 150" fill="none">
+            <path d="M94 24C70 42 56 64 50 96M92 52C76 58 64 66 56 78M90 82C76 86 64 94 56 106" stroke="#DDBB77" stroke-width="1.1" stroke-linecap="round"/>
+            <circle cx="50" cy="96" r="2" fill="#DDBB77"/>
+          </svg>
+
+          <!-- 1. 3D HERO STAGE -->
+          <section id="scene">
+            <div class="sky-stars" id="sky-stars"></div>
+            <div id="scene-aura"></div>
+            <div id="greet">
+              <div id="greet-copy">
+                <div id="date-row" data-e style="--i:0">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg>
+                  <span id="date"></span>
+                </div>
+                <h1 id="hello" data-e style="--i:1"></h1>
+              </div>
+              <button id="scene-btn" title="Tuỳ chỉnh hiển thị" aria-label="Tuỳ chỉnh hiển thị">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="#081C22"/><circle cx="15" cy="12" r="2" fill="#081C22"/><circle cx="10" cy="18" r="2" fill="#081C22"/></svg>
+              </button>
+            </div>
+            <div id="cvw">
+              <canvas id="cv"></canvas>
+              <img id="fb" alt="Khung cảnh Giáng sinh 3D">
+            </div>
+            <div id="scene-mist"></div>
+            <div id="wish"></div>
+          </section>
+
+          <!-- 2. HERO AGE & EDITORIAL STATS -->
+          <section class="sec hero">
+            <div class="age-wrap" data-e style="--i:2">
+              <div class="age">
+                <b>30</b>
+                <div class="age-meta">
+                  <strong>tuổi</strong>
+                  <span>7 tháng</span>
+                </div>
+              </div>
+              <div class="season-tag"><i></i>Giáng sinh 2026</div>
+            </div>
+
+            <dl class="stats" data-e style="--i:3">
+              <div>
+                <dt>Thời gian đã sống</dt>
+                <dd>11.174<small>ngày</small></dd>
+              </div>
+              <div>
+                <dt>Hành trình năm 2026</dt>
+                <dd>96<small>%</small></dd>
+              </div>
+            </dl>
+
+            <div class="life" data-e style="--i:4">
+              <div class="life-top">
+                <span>Tiến độ mốc cuộc đời 90 năm</span>
+                <strong>34%</strong>
+              </div>
+              <div class="bar"><i style="width:34%"></i></div>
+            </div>
+          </section>
+
+          <div class="orn-div">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+          </div>
+
+          <!-- 3. LIFE GRID -->
+          <section class="sec" id="gridsec">
+            <div class="sec-head">
+              <h2 class="sec-title">Life Grid</h2>
+              <div class="tabs" id="tabs">
+                <button data-m="day">Ngày</button>
+                <button data-m="week">Tuần</button>
+                <button data-m="month">Tháng</button>
+                <button data-m="year">Năm</button>
+              </div>
+            </div>
+            <div id="gridwrap">
+              <canvas id="gc"></canvas>
+              <div id="cur"></div>
+            </div>
+            <div class="grid-legend">
+              <span><i style="background:rgba(220,232,226,0.58)"></i>Đã qua</span>
+              <span><i style="background:#DDBB77;box-shadow:0 0 6px #DDBB77"></i>Hiện tại</span>
+              <span><i style="background:#B83D4B"></i>Kỷ niệm</span>
+              <span><i style="background:rgba(145,173,167,0.18)"></i>Tương lai</span>
+            </div>
+            <p class="cap" id="cap"></p>
+          </section>
+
+          <div class="orn-div">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+          </div>
+
+          <!-- 4. MOOD SELECTION (LUXURY 3D GLASS BAUBLES) -->
+          <section class="sec" id="moodsec">
+            <span class="sec-kicker">Nhật ký cảm xúc</span>
+            <h2 class="sec-title">Hôm nay bạn thế nào?</h2>
+            <div class="moods" id="moods"></div>
+            <p class="note" id="mnote">Chọn một quả châu cảm xúc để treo lên cây thông đêm nay.</p>
+          </section>
+
+          <div class="orn-div">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+          </div>
+
+          <!-- 5. SHORTCUTS (2-COL CLEAN ICONS) -->
+          <section class="sec">
+            <h2 class="sec-title">Lối tắt</h2>
+            <div class="short-grid" id="short"></div>
+          </section>
+
+          <div class="orn-div">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+          </div>
+
+          <!-- 6. UPCOMING EVENTS TIMELINE -->
+          <section class="sec">
+            <h2 class="sec-title">Sắp tới</h2>
+            <div class="timeline" id="ups"></div>
+          </section>
+
+        </div>
+
+        <!-- 7. BOTTOM NAVIGATION (4 TABS + ICONS + CHAMPAGNE GOLD) -->
+        <nav id="nav">
+          <button class="on" data-n="life">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            Cuộc đời
+          </button>
+          <button data-n="journey">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            Hành trình
+          </button>
+          <button data-n="insights">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/></svg>
+            Thống kê
+          </button>
+          <button data-n="settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Cài đặt
+          </button>
+        </nav>
+
+        <div id="toast"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s), clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const S={anim:!matchMedia('(prefers-reduced-motion:reduce)').matches, snow:true, on3d:true, q:1};
+const app=$('#app'), scrollEl=$('#scroll');
+if(!S.anim){$('#t-anim').checked=false; app.classList.add('still')}
+
+/* ---------- Sky ambient twinkling stars ---------- */
+const starsEl=$('#sky-stars');
+for(let i=0;i<26;i++){
+  const sp=document.createElement('span');
+  const sz=(1.2+Math.random()*1.8).toFixed(1);
+  sp.style.cssText=`left:${(4+Math.random()*92).toFixed(1)}%;top:${(6+Math.random()*82).toFixed(1)}%;width:${sz}px;height:${sz}px;--d:${(2.6+Math.random()*3.2).toFixed(1)}s;--dl:${(-Math.random()*4).toFixed(1)}s`;
+  starsEl.appendChild(sp);
+}
+
+/* ---------- Toast & Wish ---------- */
+let tt_;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt_);tt_=setTimeout(()=>t.classList.remove('on'),2500)}
+let wt_;
+function wish(m,ms=5200){const w=$('#wish');w.textContent=m;w.classList.add('on');clearTimeout(wt_);if(ms)wt_=setTimeout(()=>w.classList.remove('on'),ms)}
+
+/* ---------- Header Copy ---------- */
+const now=new Date(), h=now.getHours();
+$('#date').textContent=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][now.getDay()]+', '+now.getDate()+' tháng '+(now.getMonth()+1);
+const greetWord=h<11?'Chào buổi sáng':h<13?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
+$('#hello').innerHTML=`${greetWord}, <span>Minh Anh</span>`;
+
+/* ---------- Calm Luminous Life Grid ---------- */
+const gm={
+  day:{n:365,d:350,c:24,t:'Mỗi chấm là một ngày của năm 2026. Còn 14 ngày nữa là khép lại năm nay.',r:7,mem:[14,48,112,186,245,310,338]},
+  week:{n:4680,d:1592,c:60,t:'Mỗi chấm là một tuần trong mốc 90 năm. 52 tuần gần nhất mang ánh vàng ấm.',r:52,mem:[420,960,1180,1410,1520,1575]},
+  month:{n:1080,d:367,c:36,t:'Mỗi chấm là một tháng, mỗi hàng là 3 năm. 12 tháng gần nhất được nhấn sáng.',r:12,mem:[144,218,274,312,340,358]},
+  year:{n:90,d:30,c:10,t:'Mỗi chấm là một năm cuộc đời. Bạn đang sống ở năm thứ 31.',r:0,mem:[6,18,22,26,29]}
+};
+let gmode='day';
+const gc=$('#gc'), cur=$('#cur');
+function drawGrid(p=1){
+  const g=gm[gmode], W=gc.clientWidth; if(!W)return;
+  const cs=W/g.c, H=Math.round(Math.ceil(g.n/g.c)*cs), dpr=Math.min(devicePixelRatio||1,2);
+  if(gc.width!==Math.round(W*dpr)||gc.height!==Math.round(H*dpr)){
+    gc.width=Math.round(W*dpr); gc.height=Math.round(H*dpr); gc.style.height=H+'px';
+  }
+  const x=gc.getContext('2d');
+  x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  const lim=g.d*p;
+  const r=cs*(gmode==='year'?.33:gmode==='day'?.31:gmode==='month'?.30:.31);
+  const memSet=new Set(g.mem);
+
+  for(let i=0;i<g.n;i++){
+    const cx=(i%g.c+.5)*cs, cy=(Math.floor(i/g.c)+.5)*cs;
+    const isCur=i===g.d && p>=1;
+    const isPast=i<lim;
+    const isMem=isPast && memSet.has(i);
+    const isRecent=isPast && g.r>0 && i>=g.d-g.r;
+
+    if(isCur){
+      // Soft golden halo for current day
+      const gr=x.createRadialGradient(cx,cy,0,cx,cy,r*2.4);
+      gr.addColorStop(0,'rgba(221,187,119,0.95)');
+      gr.addColorStop(0.45,'rgba(221,187,119,0.28)');
+      gr.addColorStop(1,'rgba(221,187,119,0)');
+      x.fillStyle=gr; x.beginPath(); x.arc(cx,cy,r*2.4,0,6.2832); x.fill();
+      x.fillStyle='#F5EBD8'; x.beginPath(); x.arc(cx,cy,r*1.12,0,6.2832); x.fill();
+    } else if(isMem){
+      x.fillStyle='#B83D4B';
+      x.beginPath(); x.arc(cx,cy,r*1.18,0,6.2832); x.fill();
+    } else if(isRecent){
+      x.fillStyle='rgba(221,187,119,0.72)';
+      x.beginPath(); x.arc(cx,cy,r,0,6.2832); x.fill();
+    } else if(isPast){
+      x.fillStyle='rgba(220,234,228,0.52)';
+      x.beginPath(); x.arc(cx,cy,r,0,6.2832); x.fill();
+    } else {
+      x.fillStyle='rgba(145,173,167,0.16)';
+      x.beginPath(); x.arc(cx,cy,r*.92,0,6.2832); x.fill();
+    }
+  }
+  const s=Math.max(10,cs*1.65);
+  Object.assign(cur.style,{
+    width:s+'px',height:s+'px',
+    left:(12+(g.d%g.c+.5)*cs-s/2)+'px',
+    top:(14+(Math.floor(g.d/g.c)+.5)*cs-s/2)+'px',
+    display:p>=1?'block':'none'
+  });
+}
+function setMode(m){
+  gmode=m;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  $('#cap').textContent=gm[m].t;
+  const t0=performance.now(), dur=S.anim?720:1;
+  const f=n=>{const p=clamp((n-t0)/dur,0,1); drawGrid(1-Math.pow(1-p,3)); if(p<1)requestAnimationFrame(f)};
+  requestAnimationFrame(f);
+}
+$('#tabs').onclick=e=>{const m=e.target.dataset.m;if(m)setMode(m)};
+gc.onclick=()=>toast('Chạm vào ô để xem chi tiết kỷ niệm & cột mốc của giai đoạn đó.');
+
+/* ---------- Mood Selection (Luxury Christmas Glass Baubles) ---------- */
+const MOODS=[
+  {label:'Rạng rỡ', hex:0xDDBB77, c1:'#F7E2AA', c2:'#CFA454', c3:'#7F5D1F'},
+  {label:'Bình yên', hex:0x4D9B78, c1:'#7ECAA6', c2:'#3F8567', c3:'#1B4736'},
+  {label:'Ấm áp',   hex:0xB83D4B, c1:'#E36B78', c2:'#B83D4B', c3:'#641B24'},
+  {label:'Lắng đọng',hex:0x6E8FA3, c1:'#9BBBD0', c2:'#5D7D91', c3:'#293E4D'},
+  {label:'Mệt mỏi', hex:0x7B6C8F, c1:'#A696BD', c2:'#6B5D80', c3:'#342B42'}
+];
+let selectedMood=-1;
+$('#moods').innerHTML=MOODS.map((m,i)=>`
+  <button class="mood-btn" data-i="${i}">
+    <span class="bauble-wrap">
+      <span class="bauble-cap"></span>
+      <span class="bauble-orb" style="--c1:${m.c1};--c2:${m.c2};--c3:${m.c3}"></span>
+    </span>
+    ${m.label}
+  </button>
+`).join('');
+
+function animateBaubleToTree(btnEl, mood){
+  const appRect=app.getBoundingClientRect();
+  const orbRect=btnEl.querySelector('.bauble-orb').getBoundingClientRect();
+  const fly=document.createElement('div');
+  fly.className='fly-orb';
+  fly.style.background=`radial-gradient(circle at 30% 25%, #fff, ${mood.c1} 35%, ${mood.c2} 80%)`;
+  const sx=orbRect.left-appRect.left+8;
+  const sy=orbRect.top-appRect.top+8;
+  const tx=appRect.width*0.44;
+  const ty=Math.max(120, 210 - scrollEl.scrollTop*0.5);
+  fly.style.left=sx+'px'; fly.style.top=sy+'px';
+  app.appendChild(fly);
+  const t0=performance.now(), dur=680;
+  function step(n){
+    const p=clamp((n-t0)/dur,0,1);
+    const e=1-Math.pow(1-p,3);
+    const x=sx+(tx-sx)*e + Math.sin(p*Math.PI)*36;
+    const y=sy+(ty-sy)*e - Math.sin(p*Math.PI)*64;
+    const sc=1.05 - p*0.45;
+    fly.style.transform=`translate(${x-sx}px,${y-sy}px) scale(${sc})`;
+    fly.style.opacity=p>0.82?(1-(p-0.82)/0.18):1;
+    if(p<1)requestAnimationFrame(step); else fly.remove();
+  }
+  requestAnimationFrame(step);
+}
+
+$('#moods').onclick=e=>{
+  const b=e.target.closest('.mood-btn'); if(!b)return;
+  const i=+b.dataset.i, m=MOODS[i];
+  selectedMood=i;
+  document.querySelectorAll('.mood-btn').forEach((el,idx)=>el.classList.toggle('sel',idx===i));
+  if(S.anim)animateBaubleToTree(b,m);
+  if(ready&&S.on3d){
+    setTimeout(()=>{
+      addBauble(m.hex,true);
+      burst(new T.Vector3(-.5,3.5,1.8),18,[m.hex,0xF5EBD8,0xDDBB77],1.7,2,1.1,.1,.45);
+    }, S.anim?420:0);
+  }
+  $('#mnote').innerHTML=`Quả châu <b>${m.label.toLowerCase()}</b> đã bay lên và treo trên cây thông.`;
+};
+
+/* ---------- Shortcuts (Dedicated Crisp SVG Icons, Clean 2-Column) ---------- */
+const SC=[
+  {title:'Kế hoạch', sub:'Mục tiêu & lịch trình', ic:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/>'},
+  {title:'Year in Pixels', sub:'Sắc màu từng ngày', ic:'<rect x="3" y="3" width="5" height="5" rx="1"/><rect x="10" y="3" width="5" height="5" rx="1"/><rect x="17" y="3" width="4" height="5" rx="1"/><rect x="3" y="10" width="5" height="5" rx="1"/><rect x="10" y="10" width="5" height="5" rx="1"/><rect x="3" y="17" width="5" height="4" rx="1"/>'},
+  {title:'Thư tương lai', sub:'Gửi mình sau này', ic:'<rect x="2" y="5" width="20" height="14" rx="2"/><polyline points="2 7 12 13 22 7"/>'},
+  {title:'Bucket List', sub:'Điều muốn thực hiện', ic:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'},
+  {title:'Cột mốc', sub:'Chạm để thắp sao', festive:true, ic:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'},
+  {title:'Kỷ niệm', sub:'Đặt thêm hộp quà', festive:true, ic:'<polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>'},
+  {title:'Nhật ký', sub:'Viết cho hôm nay', ic:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>'},
+  {title:'Tổng kết năm', sub:'Bắn pháo hoa 2026', festive:true, ic:'<path d="M12 3v3"/><path d="M12 18v3"/><path d="M4.93 4.93l2.12 2.12"/><path d="M16.95 16.95l2.12 2.12"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="M4.93 19.07l2.12-2.12"/><path d="M16.95 7.05l2.12-2.12"/>'}
+];
+$('#short').innerHTML=SC.map((s,i)=>`
+  <button class="short-btn ${s.festive?'festive':''}" data-i="${i}">
+    <span class="short-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${s.ic}</svg></span>
+    <span class="short-tx"><strong>${s.title}</strong><small>${s.sub}</small></span>
+  </button>
+`).join('');
+
+/* ---------- Upcoming Events (Minimal Timeline + Christmas Highlight) ---------- */
+$('#ups').innerHTML=`
+  <div class="tl-item">
+    <span class="tl-dot"></span>
+    <div class="tl-date">22 tháng 12</div>
+    <div class="tl-body">
+      <div class="tl-copy">
+        <strong>Sinh nhật mẹ</strong>
+        <small>Còn 5 ngày · Chuẩn bị món quà bất ngờ</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="tl-item xmas">
+    <span class="tl-dot"></span>
+    <div class="tl-date">25 tháng 12 <span class="xmas-pill">✦ Đêm Giáng sinh</span></div>
+    <div class="tl-xmas-panel">
+      <div class="tl-body">
+        <div class="tl-copy">
+          <strong>Lễ Giáng sinh An Lành</strong>
+          <small>Còn 8 ngày · Dành một buổi tối ấm áp bên gia đình</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tl-item goal">
+    <span class="tl-dot"></span>
+    <div class="tl-date">Mục tiêu tháng 12</div>
+    <div class="tl-body">
+      <div class="tl-copy">
+        <strong>Hoàn thành chạy bộ 5 km không nghỉ trước cuối năm</strong>
+        <small>Đang thực hiện · 4/5 km</small>
+      </div>
+      <button class="goal-btn" id="goal">Hoàn thành</button>
+    </div>
+  </div>
+
+  <div class="tl-item">
+    <span class="tl-dot"></span>
+    <div class="tl-date">31 tháng 12</div>
+    <div class="tl-body">
+      <div class="tl-copy">
+        <strong>Tổng kết hành trình năm 2026</strong>
+        <small>Còn 14 ngày · Mở Life Wrapped & đặt mục tiêu 2027</small>
+      </div>
+    </div>
+  </div>
+`;
+
+$('#nav').onclick=e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  if(b.dataset.n==='life')scrollEl.scrollTo({top:0,behavior:'smooth'});
+  else toast('Tab "'+b.textContent.trim()+'" sẽ đồng bộ hoàn toàn theo hệ màu Christmas Midnight.');
+};
+
+/* ================================================================
+   3D CHRISTMAS MIDNIGHT ENGINE (THREE.JS)
+   ================================================================ */
+const wrap=$('#scene'), cv=$('#cv'), T=THREE;
+let R,scene,cam,world,tree,man,gift,starG,vis=true,active=false,raf=0,ready=false;
+const ray=new T.Raycaster(), ndc=new T.Vector2();
+function dotTex(soft){
+  const c=document.createElement('canvas'); c.width=c.height=64;
+  const x=c.getContext('2d'), g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'#fff'); g.addColorStop(soft?.22:.55,soft?'rgba(255,255,255,.38)':'#fff');
+  g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g; x.fillRect(0,0,64,64);
+  return new T.CanvasTexture(c);
+}
+const noRay=o=>{o.raycast=()=>{};return o};
+const pops=[], bursts=[], sway=[], twinkle=[];
+let sm2,hemi,dir,rim,pl1,pl2,starL,glow,halo,snowFar,snowNear,mO,mSmile,eyeL,eyeR,head,hat,armR,armL,bodyMid,lid,beam,gl,gift_in,fog;
+const lid_s={x:0,v:0,t:0};
+const dot=dotTex(false), soft=dotTex(true);
+function mat(c,o={}){return new T.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o))}
+function mesh(g,m,x=0,y=0,z=0,cast=true){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;return o}
+
+function build(){
+  R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true});
+  R.shadowMap.enabled=true; R.shadowMap.type=T.PCFSoftShadowMap;
+  scene=new T.Scene();
+  fog=scene.fog=new T.Fog(0x081C22, 20, 44);
+  cam=new T.PerspectiveCamera(34,1,.1,100);
+  world=new T.Group();
+  /* Shift world cleanly below the top greeting so the golden star NEVER overlaps text */
+  world.position.y=-1.22;
+  scene.add(world);
+
+  /* Midnight atmospheric lighting + warm golden garland radiance */
+  hemi=new T.HemisphereLight(0x5B8694, 0x0B2429, 0.78); scene.add(hemi);
+  dir=new T.DirectionalLight(0xDCEBFF, 0.72);
+  dir.position.set(5,9,7); dir.castShadow=true;
+  Object.assign(dir.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:30});
+  dir.shadow.bias=-.0006; scene.add(dir);
+  rim=new T.DirectionalLight(0x88B4D4, 0.58); rim.position.set(-6,5,-5); scene.add(rim);
+  pl1=new T.PointLight(0xFFCC73, 1.9, 14); pl1.position.set(-1.5,2.6,2.8); scene.add(pl1);
+  pl2=new T.PointLight(0xD66A78, 0.85, 11); pl2.position.set(1.4,1.8,2.6); scene.add(pl2);
+
+  /* Midnight frosted snow hills — wide horizon so edges melt seamlessly into mist */
+  const sn=mat(0xC6DCE1,{roughness:.94});
+  world.add(mesh(new T.CylinderGeometry(12.5,13.5,.8,64),sn,0,-.4,0,false));
+  [[-4.8,0,-1.6,3.0,.48],[4.5,0,-2.4,3.6,.56],[0,0,-4.6,4.8,.85],[-2.3,0,3.4,1.8,.22],[3.6,0,3.6,2.0,.24]].forEach(([x,y,z,r,s])=>{
+    const m=mesh(new T.SphereGeometry(r,28,14),sn,x,y-.1,z,false); m.scale.y=s; world.add(m);
+  });
+
+  /* Background midnight pines */
+  const pm=mat(0x0F3B34,{flatShading:true});
+  for(let i=0;i<8;i++){
+    const g=new T.Group(), k=.6+Math.random()*.5;
+    for(let j=0;j<3;j++)g.add(mesh(new T.ConeGeometry(1.2-j*.3,1.6,8),pm,0,1+j*.9,0));
+    g.position.set(-7+i*2+Math.random(),0,-5-Math.random()*2); g.scale.setScalar(k); world.add(g);
+  }
+
+  /* Main Evergreen Christmas Tree */
+  tree=new T.Group(); tree.userData.tag='tree'; tree.position.x=-.45; world.add(tree);
+  tree.add(mesh(new T.CylinderGeometry(.28,.38,.9,10),mat(0x4A2E1C),0,.35,0));
+  const lm=mat(0x134E3C,{flatShading:true,roughness:.88}), sm=mat(0xDCEAEF,{flatShading:true,roughness:.95});
+  for(let i=0;i<5;i++){
+    const r=2.05-i*.39, yb=.6+i*.88, g=new T.ConeGeometry(r,1.76,18,2), p=g.attributes.position;
+    for(let k=0;k<p.count;k++){
+      const x=p.getX(k),y=p.getY(k),z=p.getZ(k),a=Math.atan2(z,x),rf=y<-.86?1+.13*Math.sin(a*9):1+(Math.random()-.5)*.05;
+      p.setX(k,x*rf); p.setZ(k,z*rf); if(y<-.86)p.setY(k,y-.08*Math.abs(Math.sin(a*9)));
+    }
+    g.computeVertexNormals();
+    tree.add(mesh(g,lm,0,yb+.88,0));
+    tree.add(mesh(new T.ConeGeometry(r*.54,.78,14),sm,0,yb+1.32,0,false));
+  }
+
+  /* Warm Golden Garland Lights */
+  const pts=[], cols=[0xFFE194,0xDDBB77,0xE05565,0xFFD17A,0x85D0C3];
+  for(let k=0;k<=44;k++){
+    const t=k/44, y=.95+t*4.55, rr=Math.max(.14,2.1*(1-(y-.6)/5.3))+.08, a=t*Math.PI*2*5.2;
+    pts.push(new T.Vector3(Math.sin(a)*rr,y,Math.cos(a)*rr));
+  }
+  tree.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),160,.016,5),mat(0x091F19)));
+  pts.forEach((p,k)=>{
+    const c=cols[k%5], m=new T.MeshStandardMaterial({color:0x1A1A1A,emissive:c,emissiveIntensity:1.55});
+    const b=mesh(new T.SphereGeometry(.065,10,8),m,p.x,p.y,p.z,false);
+    tree.add(b); twinkle.push({m,ph:k*.9});
+  });
+
+  /* Champagne Gold 3D Star */
+  starG=new T.Group(); starG.userData.tag='star'; starG.position.y=6.1; tree.add(starG);
+  const sh=new T.Shape();
+  for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?.26:.58;i?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(Math.cos(a)*r,Math.sin(a)*r)}
+  sh.closePath();
+  const sg=new T.ExtrudeGeometry(sh,{depth:.15,bevelEnabled:true,bevelSize:.04,bevelThickness:.05,bevelSegments:2}); sg.translate(0,0,-.075);
+  sm2=new T.MeshStandardMaterial({color:0xF2D48E,emissive:0xDDBB77,emissiveIntensity:1.15,metalness:.65,roughness:.28});
+  starG.add(new T.Mesh(sg,sm2));
+  starG.add(new T.Mesh(new T.SphereGeometry(.92,8,8),new T.MeshBasicMaterial({visible:false})));
+  glow=noRay(new T.Sprite(new T.SpriteMaterial({map:soft,color:0xF2D28B,blending:T.AdditiveBlending,transparent:true,depthWrite:false})));
+  glow.scale.setScalar(2.7); starG.add(glow);
+  halo=noRay(new T.Sprite(new T.SpriteMaterial({map:soft,color:0xFFE6A0,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:0})));
+  starG.add(halo);
+  starL=new T.PointLight(0xFFD075,1.4,8); starL.position.set(0,0,.6); starG.add(starL);
+
+  /* Luxury Christmas Baubles (Champagne Gold, Cranberry, Emerald, Ivory) */
+  [0xB83D4B,0xDDBB77,0xF5EBD8,0xB83D4B,0xDDBB77,0x3E8A6E,0xB83D4B,0xDDBB77,0xF5EBD8,0xB83D4B].forEach(c=>addBauble(c,false));
+
+  /* Snowman with Velvet Cranberry Scarf & Hat Ribbon */
+  man=new T.Group(); man.userData.tag='man'; man.position.set(2.45,0,1.25); man.rotation.y=-.42; world.add(man);
+  const wm=mat(0xEDF4F7,{roughness:.82}), bk=mat(0x13181C,{roughness:.45}), cr=mat(0xB83D4B,{roughness:.55});
+  man.add(mesh(new T.SphereGeometry(.76,28,22),wm,0,.7,0));
+  bodyMid=mesh(new T.SphereGeometry(.55,28,22),wm,0,1.82,0); man.add(bodyMid);
+  [0,1,2].forEach(i=>man.add(mesh(new T.SphereGeometry(.065,10,8),bk,0,1.6+i*.22,.52-i*.04,false)));
+  head=new T.Group(); head.position.set(0,2.76,0); man.add(head);
+  head.add(mesh(new T.SphereGeometry(.43,28,22),wm));
+  eyeL=mesh(new T.SphereGeometry(.056,12,10),bk,-.15,.08,.38,false);
+  eyeR=mesh(new T.SphereGeometry(.056,12,10),bk,.15,.08,.38,false);
+  head.add(eyeL,eyeR);
+  const cone=mesh(new T.ConeGeometry(.072,.38,12),mat(0xE8823A),0,-.02,.53); cone.rotation.x=Math.PI/2; head.add(cone);
+  mSmile=new T.Mesh(new T.TorusGeometry(.13,.02,6,18,Math.PI),bk); mSmile.position.set(0,-.12,.39); mSmile.rotation.z=Math.PI; head.add(mSmile);
+  mO=new T.Mesh(new T.TorusGeometry(.044,.02,6,14),bk); mO.position.set(0,-.19,.41); mO.visible=false; head.add(mO);
+  [-1,1].forEach(s=>{const c=new T.Mesh(new T.SphereGeometry(.065,10,8),new T.MeshBasicMaterial({color:0xD97B86,transparent:true,opacity:.45}));c.scale.set(1.2,.7,.3);c.position.set(s*.26,-.04,.32);c.rotation.y=s*.7;head.add(c)});
+  hat=new T.Group(); hat.position.set(0,.35,0); head.add(hat);
+  hat.add(mesh(new T.CylinderGeometry(.45,.45,.05,24),bk,0,0,0), mesh(new T.CylinderGeometry(.26,.28,.38,24),bk,0,.21,0), mesh(new T.CylinderGeometry(.29,.29,.08,24),cr,0,.09,0));
+  const sc=mesh(new T.TorusGeometry(.45,.085,10,28),cr,0,2.32,0); sc.rotation.x=Math.PI/2; man.add(sc);
+  const tail=mesh(new T.BoxGeometry(.15,.48,.07),cr,.2,2.04,.46); tail.rotation.z=.12; man.add(tail);
+  const arm=s=>{const g=new T.Group();g.position.set(s*.5,1.98,0);const c=new T.CylinderGeometry(.028,.042,.96,6);c.translate(0,.48,0);g.add(mesh(c,mat(0x523522)));man.add(g);return g};
+  armR=arm(1); armL=arm(-1);
+
+  /* Gift Box (Christmas Velvet Red #B83D4B + Champagne Gold #DDBB77) */
+  gift=new T.Group(); gift.userData.tag='gift'; gift.position.set(-2.9,0,1.45); gift.rotation.y=.35; world.add(gift);
+  const gr=mat(0xB83D4B,{roughness:.42}), gd=mat(0xDDBB77,{roughness:.28,metalness:.58});
+  gift.add(mesh(new T.BoxGeometry(.98,.68,.98),gr,0,.34,0), mesh(new T.BoxGeometry(1,.69,.17),gd,0,.34,0), mesh(new T.BoxGeometry(.17,.69,1),gd,0,.34,0));
+  lid=new T.Group(); lid.position.set(0,.68,-.53); gift.add(lid);
+  lid.add(mesh(new T.BoxGeometry(1.08,.19,1.08),gr,0,.095,.53), mesh(new T.BoxGeometry(1.1,.2,.17),gd,0,.095,.53), mesh(new T.BoxGeometry(.17,.2,1.1),gd,0,.095,.53));
+  [-1,1].forEach(s=>{const b=mesh(new T.TorusGeometry(.16,.048,8,18),gd,s*.16,.31,.53);b.rotation.y=s*.9;lid.add(b)});
+  beam=noRay(new T.Mesh(new T.CylinderGeometry(.55,.3,2.6,24,1,true),new T.MeshBasicMaterial({color:0xFFE1A0,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide})));
+  beam.position.y=1.9; gift.add(beam);
+  gl=noRay(new T.Sprite(new T.SpriteMaterial({map:soft,color:0xDDBB77,blending:T.AdditiveBlending,transparent:true,depthWrite:false,opacity:0})));
+  gl.position.y=.9; gl.scale.setScalar(3.1); gift.add(gl);
+  gift_in=new T.PointLight(0xFFD27D,0,7); gift_in.position.set(0,.9,0); gift.add(gift_in);
+
+  /* Soft Midnight Falling Snow */
+  const mk=(n,zr,z0,sz,op)=>{
+    const g=new T.BufferGeometry(), a=new Float32Array(n*3);
+    for(let i=0;i<n;i++)a.set([(Math.random()-.5)*18,Math.random()*11,z0+Math.random()*zr],i*3);
+    g.setAttribute('position',new T.BufferAttribute(a,3));
+    const p=new T.Points(g,new T.PointsMaterial({size:sz,map:dot,color:0xF5EBD8,transparent:true,opacity:op,depthWrite:false}));
+    p.frustumCulled=false; world.add(p); return p;
+  };
+  snowFar=mk(240,9,-6,.07,.75); snowNear=mk(80,3,4,.14,.85);
+
+  applyQ(); resize(); setExp(); ready=true;
+}
+
+function addBauble(c,pop=true){
+  const i=Math.floor(Math.random()*4), r=2.05-i*.39, yb=.6+i*.88, f=.14+Math.random()*.52, y=yb+f*1.76, rr=r*(1-f)*1.04, a=(Math.random()*2-1)*1.5;
+  const pv=new T.Group(); pv.position.set(Math.sin(a)*rr,y,Math.cos(a)*rr);
+  const m=new T.MeshPhongMaterial({color:c,shininess:150,specular:0xFFF5DE});
+  const b=new T.Mesh(new T.SphereGeometry(.165,20,16),m); b.position.y=-.28; b.castShadow=true;
+  pv.add(b, mesh(new T.CylinderGeometry(.006,.006,.2,4),mat(0xDDBB77),0,-.09,0,false), mesh(new T.CylinderGeometry(.048,.048,.055,10),mat(0xDDBB77,{metalness:.65}),0,-.13,0,false));
+  tree.add(pv); sway.push({o:pv,ph:Math.random()*6});
+  if(pop){pops.push({o:pv,s:{x:0,v:0,t:1}}); pv.scale.setScalar(.001)}
+  return pv;
+}
+function addGift(){
+  const g=new T.Group(), c=[0xB83D4B,0x195A4A,0xDDBB77,0x2A5968][Math.floor(Math.random()*4)], s=.34+Math.random()*.18;
+  g.add(mesh(new T.BoxGeometry(1,.8,1),mat(c,{roughness:.45}),0,.4,0), mesh(new T.BoxGeometry(1.02,.82,.16),mat(0xF5EBD8),0,.4,0), mesh(new T.BoxGeometry(.16,.82,1.02),mat(0xF5EBD8),0,.4,0));
+  g.position.set(-1.7+Math.random()*3.2,0,2.2+Math.random()*1.1); g.rotation.y=Math.random()*3; g.scale.setScalar(.001);
+  world.add(g); pops.push({o:g,s:{x:0,v:0,t:s}});
+}
+function burst(pos,n,cols,sp,g,life,size,spread=0){
+  const geo=new T.BufferGeometry(), p=new Float32Array(n*3), c=new Float32Array(n*3), v=[];
+  for(let i=0;i<n;i++){
+    p.set([pos.x+(Math.random()-.5)*spread,pos.y+(Math.random()-.5)*spread*1.3,pos.z+(Math.random()-.5)*spread],i*3);
+    const col=new T.Color(cols[i%cols.length]); c.set([col.r,col.g,col.b],i*3);
+    v.push(new T.Vector3((Math.random()-.5)*sp,Math.random()*sp*.9,(Math.random()-.5)*sp));
+  }
+  geo.setAttribute('position',new T.BufferAttribute(p,3)); geo.setAttribute('color',new T.BufferAttribute(c,3));
+  const o=new T.Points(geo,new T.PointsMaterial({size,map:dot,vertexColors:true,transparent:true,depthWrite:false}));
+  o.frustumCulled=false; world.add(o); bursts.push({o,v,g,life,age:0,n});
+}
+const spring=(s,dt,k=70,d=9)=>{s.v+=(s.t-s.x)*k*dt;s.v*=Math.exp(-d*dt);s.x+=s.v*dt;return s.x};
+
+let shake=0,starE=0,haloT=1,waveE=0,exp=0,open=false,blinkT=2,blink=0,idleN=5,act=null;
+function setExp(){mSmile.visible=exp!==1;mO.visible=exp===1;const s=exp===1?1.3:1;eyeL.scale.set(s,1,s);eyeR.scale.set(s,1,s)}
+const tapTree=()=>{shake=1;burst(new T.Vector3(-.45,3.5,.6),70,[0xF5EBD8,0xCFE2E6],.8,3.2,2.2,.09,3.1)};
+const tapStar=()=>{starE=1.9;haloT=0;burst(new T.Vector3(-.45,6.1,.3),44,[0xDDBB77,0xF5EBD8,0xFFB84D],3,1.2,1.6,.12,.3)};
+const tapMan=()=>{waveE=2.4;exp=(exp+1)%3;setExp()};
+const tapGift=()=>{
+  open=!open; lid_s.t=open?-1.95:0;
+  if(open){
+    const W=['Chúc Minh Anh một đêm Giáng sinh thật ấm áp và an yên.','Năm nay bạn đã đi được 96% chặng đường. Cảm ơn vì đã không bỏ cuộc.','Mong những ngày sắp tới nhẹ nhàng, sâu lắng và tràn đầy ánh sáng.'];
+    wish(W[Math.floor(Math.random()*W.length)],0);
+  } else $('#wish').classList.remove('on');
+};
+
+function pick(e){
+  if(!ready||!S.on3d)return;
+  const r=cv.getBoundingClientRect();
+  ndc.set((e.clientX-r.left)/r.width*2-1, -((e.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,cam);
+  const hit=ray.intersectObjects([tree,man,gift],true)[0]; if(!hit)return;
+  let o=hit.object; while(o&&!o.userData.tag)o=o.parent;
+  if(o)({tree:tapTree,star:tapStar,man:tapMan,gift:tapGift})[o.userData.tag]();
+}
+let pd=null,yaw=0,yawT=0,idleT=0;
+cv.addEventListener('pointerdown',e=>{pd={x:e.clientX,m:false,y0:yawT}});
+cv.addEventListener('pointermove',e=>{if(!pd)return;const dx=e.clientX-pd.x;if(Math.abs(dx)>7)pd.m=true;if(pd.m){yawT=clamp(pd.y0+dx/cv.getBoundingClientRect().width*2.4,-.7,.7);idleT=0}});
+addEventListener('pointerup',e=>{if(pd&&!pd.m&&e.target===cv)pick(e);pd=null});
+cv.addEventListener('pointercancel',()=>pd=null);
+
+function applyQ(){
+  const q=S.q; R.setPixelRatio(Math.min(devicePixelRatio||1,[1,1.5,2][q]));
+  const s=[512,1024,2048][q];
+  if(dir.shadow.mapSize.x!==s){dir.shadow.mapSize.set(s,s);if(dir.shadow.map){dir.shadow.map.dispose();dir.shadow.map=null}}
+  snowFar.geometry.setDrawRange(0,[100,240,240][q]); snowNear.geometry.setDrawRange(0,[28,80,80][q]);
+  snowFar.visible=snowNear.visible=S.snow;
+}
+let bz=15.8, by=3.45;
+function resize(){
+  if(!R)return; const w=wrap.clientWidth, h=wrap.clientHeight; if(!w)return;
+  R.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();
+  bz=Math.max(15.6, 15.6*0.96/cam.aspect);
+}
+
+let tt=0,rt=0,ent=0,last=0,sy=0;
+function loop(n){
+  if(!active)return; raf=requestAnimationFrame(loop);
+  const dt=Math.min(.05,(n-last)/1000); last=n; rt+=dt; if(S.anim)tt+=dt;
+  ent=Math.min(1,ent+dt/2.2); const e=1-Math.pow(1-ent,3);
+  cam.position.set(0, by+(1-e)*2.0-sy*.0035, bz*(1+(1-e)*.36));
+  cam.lookAt(0, 2.35-sy*.0015, 0);
+  if(!pd){idleT+=dt;if(idleT>2.5)yawT*=Math.exp(-dt*1.5)}
+  yaw+=(yawT-yaw)*Math.min(1,dt*6); world.rotation.y=yaw;
+
+  pl1.intensity=1.75*(.86+.14*Math.sin(tt*1.2));
+  pl2.intensity=0.85*(.84+.16*Math.sin(tt*1.5+2));
+  twinkle.forEach(t=>t.m.emissiveIntensity=.45+1.2*(.5+.5*Math.sin(tt*2.1+t.ph)));
+  sway.forEach(s=>s.o.rotation.z=Math.sin(tt*1.3+s.ph)*.085);
+  shake*=Math.exp(-dt*3); tree.rotation.z=Math.sin(rt*30)*.05*shake; tree.rotation.x=Math.sin(tt*.7)*.006;
+
+  starE*=Math.exp(-dt*1.1); starG.rotation.y=Math.sin(tt*.8)*.45;
+  sm2.emissiveIntensity=1.15+starE*1.7; glow.scale.setScalar(2.7+starE*2.3+Math.sin(tt*2)*.18); starL.intensity=1.4+starE*3.2;
+  if(haloT<1){haloT+=dt*.8;halo.scale.setScalar(2+haloT*11);halo.material.opacity=(1-haloT)*.72}
+
+  waveE=Math.max(0,waveE-dt); const w=Math.min(1,waveE*3);
+  bodyMid.scale.y=1+Math.sin(tt*1.6)*.016;
+  armR.rotation.z=-2.3+w*(1.7+Math.sin(rt*13)*.35); armL.rotation.z=2.3+Math.sin(tt*1.2)*.04;
+  blinkT-=dt; if(blinkT<0){blinkT=2+Math.random()*3;blink=.16} blink-=dt;
+  const ba=blink>0?Math.sin(blink/.16*Math.PI):0;
+  eyeL.scale.y=(exp===2?.12:1-ba*.92)*(exp===1?1.3:1); eyeR.scale.y=(1-ba*.92)*(exp===1?1.3:1);
+  idleN-=dt; if(S.anim&&idleN<0&&!act){idleN=6+Math.random()*5;act={k:Math.floor(Math.random()*3),t:0}}
+  let hop=0,lk=0,ht=0;
+  if(act){act.t+=dt;const a=act.t;if(act.k===0){hop=a<1?Math.abs(Math.sin(a*Math.PI*2))*.22:0;if(a>1)act=null}else if(act.k===1){lk=Math.sin(Math.min(a/1.8,1)*Math.PI)*.8;if(a>1.8)act=null}else{ht=Math.sin(Math.min(a/1.2,1)*Math.PI)*.45;if(a>1.2)act=null}}
+  man.position.y=hop; head.rotation.y=lk; head.rotation.z=Math.sin(tt*.8)*.07; hat.rotation.z=ht;
+
+  lid.rotation.x=spring(lid_s,dt);
+  const g=open?1:0, gk=Math.min(1,dt*5);
+  beam.material.opacity+=(g*.30*(.85+.15*Math.sin(rt*4))-beam.material.opacity)*gk;
+  gl.material.opacity+=(g*.92-gl.material.opacity)*gk;
+  gift_in.intensity+=(g*2.5-gift_in.intensity)*gk;
+
+  pops.forEach(p=>{p.o.scale.setScalar(Math.max(.001,spring(p.s,dt,90,8)))});
+
+  if(S.anim&&S.snow){
+    [[snowFar,.5],[snowNear,1.0]].forEach(([s,v])=>{
+      const a=s.geometry.attributes.position.array;
+      for(let i=0;i<a.length;i+=3){a[i+1]-=dt*v*(.6+(i%7)*.05);a[i]+=Math.sin(tt*.8+i)*dt*.12;if(a[i+1]<0){a[i+1]=11;a[i]=(Math.random()-.5)*18}}
+      s.geometry.attributes.position.needsUpdate=true;
+    });
+  }
+  for(let i=bursts.length-1;i>=0;i--){
+    const b=bursts[i]; b.age+=dt; const a=b.o.geometry.attributes.position.array;
+    for(let j=0;j<b.n;j++){const v=b.v[j];v.y-=b.g*dt;a[j*3]+=v.x*dt;a[j*3+1]+=v.y*dt;a[j*3+2]+=v.z*dt}
+    b.o.geometry.attributes.position.needsUpdate=true; b.o.material.opacity=Math.max(0,1-b.age/b.life);
+    if(b.age>b.life){world.remove(b.o);b.o.geometry.dispose();b.o.material.dispose();bursts.splice(i,1)}
+  }
+  R.render(scene,cam);
+}
+
+function sync(){
+  const a=vis&&S.on3d&&ready&&!document.hidden;
+  if(a&&!active){active=true;last=performance.now();raf=requestAnimationFrame(loop)}
+  else if(!a)active=false;
+}
+new IntersectionObserver(es=>{vis=es[0].isIntersecting;sync()}).observe(wrap);
+document.addEventListener('visibilitychange',sync);
+scrollEl.addEventListener('scroll',()=>{sy=scrollEl.scrollTop;$('#cvw').style.transform=`translateY(${sy*.34}px)`},{passive:true});
+
+function celebrate(){
+  scrollEl.scrollTo({top:0,behavior:'smooth'});
+  wish('Chúc mừng Minh Anh đã hoàn thành hành trình 2026 thật rực rỡ.',4800);
+  starE=2.3; haloT=0;
+  const c=[0xDDBB77,0xF5EBD8,0xB83D4B,0x65C7A3,0xFFE09A];
+  [0,350,700].forEach(t=>setTimeout(()=>burst(new T.Vector3((Math.random()-.5)*5,5.3+Math.random()*2,1),90,c,6,3.5,2.6,.16,1.5),t));
+}
+
+/* ---------- Wiring ---------- */
+$('#short').onclick=e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const item=SC[b.dataset.i];
+  if(!ready||!S.on3d)return toast(item.title+': bật khung cảnh 3D để xem hiệu ứng.');
+  if(item.title==='Kỷ niệm'){addGift();toast('Một hộp quà mới đã đặt dưới gốc cây thông.')}
+  else if(item.title==='Tổng kết năm')celebrate();
+  else if(item.title==='Cột mốc'){tapStar();toast('Ngôi sao vàng trên đỉnh cây thông đã sáng lên.')}
+  else toast('Mở màn hình '+item.title+' (đồng bộ theo Christmas Midnight).');
+};
+$('#goal').onclick=e=>{
+  e.target.textContent='✓ Đã xong'; e.target.disabled=true;
+  if(ready&&S.on3d)tapStar();
+  toast('Tuyệt vời! Bạn đã hoàn thành mục tiêu — ngôi sao trên cây đã sáng.');
+};
+$('#scene-btn').onclick=()=>toast('Mở bảng tuỳ chỉnh 3D & hiệu ứng Giáng sinh.');
+
+const seg=(id,fn)=>$(id).onclick=e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+  fn(b.dataset.v);
+};
+seg('#qual',v=>{S.q=+v;if(R)applyQ()});
+let size=[390,844];
+const phone=$('#phone'), shell=$('#shell');
+function fit(){
+  const st=$('.stage'), s=Math.min(1,(st.clientWidth-24)/(size[0]+16),(st.clientHeight-24)/(size[1]+16));
+  phone.style.width=size[0]+'px'; phone.style.height=size[1]+'px';
+  phone.style.transform=`translate(${8*s}px,${8*s}px) scale(${s})`;
+  shell.style.width=(size[0]+16)*s+'px'; shell.style.height=(size[1]+16)*s+'px';
+}
+seg('#size',v=>{size=v.split('x').map(Number);fit()});
+$('#t-anim').onchange=e=>{S.anim=e.target.checked;app.classList.toggle('still',!S.anim)};
+$('#t-snow').onchange=e=>{S.snow=e.target.checked;if(snowFar)snowFar.visible=snowNear.visible=S.snow};
+$('#t-3d').onchange=e=>{
+  S.on3d=e.target.checked; const fb=$('#fb');
+  if(!S.on3d){if(ready){R.render(scene,cam);fb.src=cv.toDataURL()}fb.style.display='block';cv.style.display='none'}
+  else{fb.style.display='none';cv.style.display='block'}
+  sync();
+};
+function replay(){app.classList.remove('enter');void app.offsetWidth;app.classList.add('enter');ent=0;scrollEl.scrollTo({top:0})}
+$('#replay').onclick=replay;
+
+new ResizeObserver(()=>{resize();drawGrid(1)}).observe(wrap);
+new ResizeObserver(()=>drawGrid(1)).observe($('#gridwrap'));
+addEventListener('resize',fit);
+const sp_=new URLSearchParams(location.search);
+if(sp_.has('instant')){S.anim=false;app.classList.remove('enter');}
+fit(); setMode('day');
+if(sp_.has('instant')){drawGrid(1);}
+try{build();sync()}catch(err){console.error(err);S.on3d=false;$('#t-3d').checked=false;$('#t-3d').disabled=true;wish('Trình duyệt không hỗ trợ WebGL.',0)}
+if(sp_.has('scroll')){scrollEl.style.scrollBehavior='auto';scrollEl.scrollTop=+sp_.get('scroll');}
+if(sp_.has('mood')){const mb=document.querySelector(`.mood-btn[data-i="${sp_.get('mood')}"]`);if(mb)mb.classList.add('sel');}
+</script>
+</body>
+</html>

@@ -1,103 +1,149 @@
 import { Platform, TextStyle } from 'react-native';
 
-const displayFamily = Platform.select({
-  ios: 'System',
-  android: 'sans-serif-medium',
-  default: 'System',
-});
-
-const sansFamily = Platform.select({
-  ios: 'System',
-  android: 'sans-serif',
-  default: 'System',
-});
+export const fontFamilies = {
+  sansExtraLight: Platform.select({
+    android: 'BeVietnamPro-ExtraLight',
+    ios: 'System',
+    default: 'System',
+  }),
+  sansLight: Platform.select({
+    android: 'BeVietnamPro-Light',
+    ios: 'System',
+    default: 'System',
+  }),
+  sansRegular: Platform.select({
+    android: 'BeVietnamPro-Regular',
+    ios: 'System',
+    default: 'System',
+  }),
+  sansMedium: Platform.select({
+    android: 'BeVietnamPro-Medium',
+    ios: 'System',
+    default: 'System',
+  }),
+  sansSemiBold: Platform.select({
+    android: 'BeVietnamPro-SemiBold',
+    ios: 'System',
+    default: 'System',
+  }),
+  sansBold: Platform.select({
+    android: 'BeVietnamPro-Bold',
+    ios: 'System',
+    default: 'System',
+  }),
+};
 
 export const typography = {
+  editorialHero: {
+    fontFamily: fontFamilies.sansMedium,
+    fontSize: 21,
+    lineHeight: 28,
+    letterSpacing: -0.3,
+  } satisfies TextStyle,
+
+  editorialAge: {
+    fontFamily: fontFamilies.sansExtraLight,
+    fontSize: 94,
+    lineHeight: 88,
+    letterSpacing: -4.2,
+    fontVariant: ['tabular-nums'],
+  } satisfies TextStyle,
+
+  editorialStat: {
+    fontFamily: fontFamilies.sansLight,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.5,
+    fontVariant: ['tabular-nums'],
+  } satisfies TextStyle,
+
+  editorialSection: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 19,
+    lineHeight: 25,
+    letterSpacing: -0.25,
+  } satisfies TextStyle,
+
+  editorialWish: {
+    fontFamily: fontFamilies.sansRegular,
+    fontSize: 13.5,
+    lineHeight: 20,
+  } satisfies TextStyle,
+
   displayHero: {
-    fontFamily: displayFamily,
-    fontSize: 34,
-    lineHeight: 40,
-    fontWeight: '800',
-    letterSpacing: -0.9,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 28,
+    lineHeight: 34,
+    letterSpacing: -0.5,
   } satisfies TextStyle,
 
   displayNumber: {
-    fontFamily: displayFamily,
-    fontSize: 38,
-    lineHeight: 44,
-    fontWeight: '800',
-    letterSpacing: -1.0,
+    fontFamily: fontFamilies.sansLight,
+    fontSize: 36,
+    lineHeight: 42,
+    letterSpacing: -0.8,
     fontVariant: ['tabular-nums'],
   } satisfies TextStyle,
 
   statNumber: {
-    fontFamily: displayFamily,
-    fontSize: 28,
-    lineHeight: 34,
-    fontWeight: '800',
-    letterSpacing: -0.6,
+    fontFamily: fontFamilies.sansLight,
+    fontSize: 26,
+    lineHeight: 32,
+    letterSpacing: -0.4,
     fontVariant: ['tabular-nums'],
   } satisfies TextStyle,
 
   titleLarge: {
-    fontFamily: displayFamily,
-    fontSize: 24,
-    lineHeight: 30,
-    fontWeight: '700',
-    letterSpacing: -0.5,
-  } satisfies TextStyle,
-
-  titleMedium: {
-    fontFamily: displayFamily,
-    fontSize: 18,
-    lineHeight: 24,
-    fontWeight: '700',
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 22,
+    lineHeight: 28,
     letterSpacing: -0.3,
   } satisfies TextStyle,
 
+  titleMedium: {
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 17,
+    lineHeight: 23,
+    letterSpacing: -0.2,
+  } satisfies TextStyle,
+
   titleSmall: {
-    fontFamily: displayFamily,
-    fontSize: 15,
+    fontFamily: fontFamilies.sansSemiBold,
+    fontSize: 14.5,
     lineHeight: 20,
-    fontWeight: '600',
-    letterSpacing: -0.15,
+    letterSpacing: -0.1,
   } satisfies TextStyle,
 
   body: {
-    fontFamily: sansFamily,
-    fontSize: 15,
-    lineHeight: 22,
-    fontWeight: '400',
+    fontFamily: fontFamilies.sansRegular,
+    fontSize: 14.5,
+    lineHeight: 21,
   } satisfies TextStyle,
 
   bodySmall: {
-    fontFamily: sansFamily,
+    fontFamily: fontFamilies.sansRegular,
     fontSize: 13,
     lineHeight: 19,
-    fontWeight: '400',
   } satisfies TextStyle,
 
   label: {
-    fontFamily: displayFamily,
+    fontFamily: fontFamilies.sansSemiBold,
     fontSize: 11,
     lineHeight: 15,
-    fontWeight: '700',
-    letterSpacing: 0.8,
+    letterSpacing: 0.85,
     textTransform: 'uppercase',
   } satisfies TextStyle,
 
   caption: {
-    fontFamily: sansFamily,
+    fontFamily: fontFamilies.sansMedium,
     fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '500',
+    lineHeight: 17,
   } satisfies TextStyle,
 
   monoNumber: {
-    fontFamily: displayFamily,
+    fontFamily: fontFamilies.sansSemiBold,
     fontSize: 14,
     lineHeight: 18,
-    fontWeight: '700',
     fontVariant: ['tabular-nums'],
   } satisfies TextStyle,
 } as const;

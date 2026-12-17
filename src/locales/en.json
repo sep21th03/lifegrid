@@ -148,7 +148,14 @@
     "emptyBody": "There are no milestones or memories recorded for this period yet. Add one to remember what mattered here.",
     "quickMemoryTitle": "Add a Memory",
     "quickMemoryTitlePlaceholder": "Memory title",
-    "quickMemoryBodyPlaceholder": "What made this moment worth keeping?"
+    "quickMemoryBodyPlaceholder": "What made this moment worth keeping?",
+    "status": {
+      "lived": "Lived",
+      "current": "Current",
+      "future": "Future"
+    },
+    "previewSummary": "{{milestones}} milestones · {{memories}} memories in this period.",
+    "openFullDetail": "View full details"
   },
   "journey": {
     "title": "Journey",
