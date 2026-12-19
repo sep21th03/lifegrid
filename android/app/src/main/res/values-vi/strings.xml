@@ -1,0 +1,11 @@
+<resources>
+    <string name="widget_winter_scene_description">Rừng thông phủ tuyết và hồ băng mùa đông</string>
+    <string name="widget_large_label">LifeGrid — Mùa đông</string>
+    <string name="widget_large_description">Tuổi, số ngày đã sống và tiến trình cuộc đời trên cảnh mùa đông.</string>
+    <string name="widget_wide_label">LifeGrid — Tổng quan</string>
+    <string name="widget_wide_description">Cảnh mùa đông kèm tuổi và số ngày đã sống.</string>
+    <string name="widget_age_label">LifeGrid — Tuổi</string>
+    <string name="widget_age_description">Tuổi hiện tại trên nền cảnh mùa đông.</string>
+    <string name="widget_metrics_label">LifeGrid — Chỉ số cuộc đời</string>
+    <string name="widget_metrics_description">Số ngày đã sống và tiến trình năm.</string>
+</resources>

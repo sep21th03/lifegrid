@@ -7,6 +7,14 @@ export interface LifeGridColorScheme {
   future: string;
 }
 
+export interface TransparentSpringGridColorScheme {
+  lived: string;
+  recent: string;
+  milestone: string;
+  currentCore: string;
+  currentGlow: string[];
+}
+
 interface SeasonalGridRoles {
   livedLight: string;
   livedDark: string;
@@ -88,10 +96,10 @@ const SEASONAL_ROLES: Record<SeasonalThemeId, SeasonalGridRoles> = {
     current: '#DC2626', // Autumn crimson
   },
   winter: {
-    livedLight: '#CBD5E1', // Soft frost slate
-    livedDark: '#253347',
-    milestone: '#0284C7', // Glacier blue
-    current: '#EA580C', // Warm hearth orange
+    livedLight: '#DCEBF5',
+    livedDark: '#253B5B',
+    milestone: '#285775',
+    current: '#86BFD9',
   },
 };
 
@@ -115,5 +123,19 @@ export function getLifeGridColors(
     milestone: roles.milestone,
     current: roles.current,
     future: baseColors.futureCell,
+  };
+}
+
+export function getTransparentSpringGridColors(): TransparentSpringGridColorScheme {
+  return {
+    lived: '#B7DCCD',
+    recent: '#F4A6BF',
+    milestone: '#C95682',
+    currentCore: '#F5FAF7',
+    currentGlow: [
+      'rgba(232, 161, 188, 0.95)',
+      'rgba(232, 161, 188, 0.28)',
+      'rgba(232, 161, 188, 0)',
+    ],
   };
 }

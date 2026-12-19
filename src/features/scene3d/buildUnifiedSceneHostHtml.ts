@@ -6,7 +6,8 @@ export type UnifiedSceneType =
   | 'valentine'
   | 'halloween'
   | 'spring'
-  | 'autumn';
+  | 'autumn'
+  | 'winter';
 
 /**
  * Extracts only the scene script body (excluding THREE_MIN_JS) from any
@@ -171,7 +172,12 @@ html,body{width:100%;height:100%;overflow:hidden;background:transparent;touch-ac
     try{
       (new Function(sceneCode))();
     }catch(err){
-      post({ type: 'webglError', reason: String(err) });
+      post({
+        type: 'webglError',
+        scene: sceneType,
+        reason: String(err),
+        stack: err && err.stack ? String(err.stack) : undefined
+      });
     }
   }
 

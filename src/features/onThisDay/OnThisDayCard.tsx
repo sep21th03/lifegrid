@@ -8,6 +8,7 @@ import { getOnThisDayMatches } from '../banners/bannerEngine';
 import { SectionHeader } from '../../components/SectionHeader';
 import { Badge } from '../../components/Badge';
 import { hairline, radius, spacing } from '../../theme/tokens';
+import { getSceneGlassSurfaceStyle } from '../../theme/sceneGlass';
 import { typography } from '../../theme/typography';
 import { formatReadableDate } from '../../utils/dateUtils';
 
@@ -16,6 +17,16 @@ export const OnThisDayCard: React.FC<{ overDarkScene?: boolean }> = ({
 }) => {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const cardSurfaceStyle = overDarkScene
+    ? getSceneGlassSurfaceStyle(colors.accent)
+    : { backgroundColor: colors.surface, borderColor: colors.border };
+  const headerTextStyle = { color: colors.accent };
+  const dateTextStyle = {
+    color: overDarkScene ? 'rgba(245, 250, 247, 0.82)' : colors.textSecondary,
+  };
+  const titleTextStyle = {
+    color: overDarkScene ? '#F5FAF7' : colors.textPrimary,
+  };
   const milestones = useUIStore(state => state.milestones);
   const memories = useUIStore(state => state.memories);
 
@@ -50,7 +61,7 @@ export const OnThisDayCard: React.FC<{ overDarkScene?: boolean }> = ({
   return (
     <View style={styles.section}>
       {overDarkScene ? (
-        <Text style={[typography.label, styles.overDarkHeader]}>
+        <Text style={[typography.label, styles.overDarkHeader, headerTextStyle]}>
           {t('onThisDay.title')}
         </Text>
       ) : (
@@ -62,18 +73,13 @@ export const OnThisDayCard: React.FC<{ overDarkScene?: boolean }> = ({
             key={item.id}
             style={[
               styles.card,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-              },
+              cardSurfaceStyle,
             ]}
           >
             <View style={styles.topRow}>
               <View style={styles.iconRow}>
                 <History size={15} color={colors.accent} strokeWidth={1.8} />
-                <Text
-                  style={[typography.caption, { color: colors.textSecondary }]}
-                >
+                <Text style={[typography.caption, dateTextStyle]}>
                   {formatReadableDate(item.date)}
                 </Text>
               </View>
@@ -82,13 +88,13 @@ export const OnThisDayCard: React.FC<{ overDarkScene?: boolean }> = ({
                 tone="accent"
               />
             </View>
-            <Text style={[typography.titleSmall, { color: colors.textPrimary }]}>
+            <Text style={[typography.titleSmall, titleTextStyle]}>
               {item.title}
             </Text>
             {item.body ? (
               <Text
                 numberOfLines={2}
-                style={[typography.bodySmall, { color: colors.textSecondary }]}
+                style={[typography.bodySmall, dateTextStyle]}
               >
                 {item.body}
               </Text>

@@ -34,6 +34,8 @@ import {
   Milestone,
 } from '../../types/domain';
 import { hairline } from '../../theme/tokens';
+import { getSceneGlassSurfaceStyle } from '../../theme/sceneGlass';
+import { getTransparentSpringGridColors } from './gridColors';
 import { fontFamilies, typography } from '../../theme/typography';
 import {
   addDays,
@@ -54,6 +56,7 @@ interface EditorialLifeGridProps {
   memories?: MemoryEntry[];
   animationsEnabled: boolean;
   overDarkScene?: boolean;
+  isSpring?: boolean;
   onSelectCell: (cell: GridCellSelection) => void;
   onOpenFullScreen: () => void;
 }
@@ -76,6 +79,7 @@ export const EditorialLifeGrid: React.FC<EditorialLifeGridProps> = ({
   memories = [],
   animationsEnabled,
   overDarkScene = false,
+  isSpring = false,
   onSelectCell,
   onOpenFullScreen,
 }) => {
@@ -389,13 +393,30 @@ export const EditorialLifeGrid: React.FC<EditorialLifeGridProps> = ({
     { value: 'years', label: t('dashboard.granularity.years') },
   ];
 
-  const recentColor = isDark
-    ? `${colors.gold}C2`
-    : `${colors.gold}D9`;
+  const transparentSpringColors =
+    overDarkScene && isSpring ? getTransparentSpringGridColors() : null;
+  const livedColor = transparentSpringColors?.lived ?? colors.livedCell;
+  const recentColor =
+    transparentSpringColors?.recent ??
+    (isDark ? `${colors.gold}C2` : `${colors.gold}D9`);
+  const milestoneColor =
+    transparentSpringColors?.milestone ?? colors.christmasRed;
+  const currentGlowColors =
+    transparentSpringColors?.currentGlow ?? [
+      'rgba(221, 187, 119, 0.95)',
+      'rgba(221, 187, 119, 0.28)',
+      'rgba(221, 187, 119, 0)',
+    ];
+  const currentCoreColor =
+    transparentSpringColors?.currentCore ?? colors.textPrimary;
 
   const inkPrimary = overDarkScene ? '#FFF7EA' : colors.textPrimary;
   const inkSecondary = overDarkScene ? '#E2E6DC' : colors.textSecondary;
-  const inkAccent = overDarkScene ? '#FFD584' : colors.accent;
+  const inkAccent = overDarkScene
+    ? isSpring
+      ? colors.accent
+      : '#FFD584'
+    : colors.accent;
 
   const textShadowStyle =
     isDark || overDarkScene
@@ -407,6 +428,9 @@ export const EditorialLifeGrid: React.FC<EditorialLifeGridProps> = ({
           textShadowRadius: 4,
         }
       : {};
+  const gridSurfaceStyle = overDarkScene
+    ? getSceneGlassSurfaceStyle(colors.accent)
+    : { backgroundColor: colors.glassBg, borderColor: colors.border };
 
   return (
     <View style={styles.container}>
@@ -461,10 +485,7 @@ export const EditorialLifeGrid: React.FC<EditorialLifeGridProps> = ({
       <View
         style={[
           styles.gridFrame,
-          {
-            backgroundColor: colors.glassBg,
-            borderColor: colors.border,
-          },
+          gridSurfaceStyle,
         ]}
       >
         <Pressable
@@ -478,9 +499,9 @@ export const EditorialLifeGrid: React.FC<EditorialLifeGridProps> = ({
             <>
               <Canvas style={{ width: canvasWidth, height: canvasHeight }}>
                 <Path path={futurePath} color={colors.futureCell} />
-                <Path path={livedPath} color={colors.livedCell} />
+                <Path path={livedPath} color={livedColor} />
                 <Path path={recentPath} color={recentColor} />
-                <Path path={specialPath} color={colors.christmasRed} />
+                <Path path={specialPath} color={milestoneColor} />
                 {/* Soft golden glow halo + warm ivory core for current day */}
                 <Circle
                   cx={currentPoint.x}
@@ -490,18 +511,14 @@ export const EditorialLifeGrid: React.FC<EditorialLifeGridProps> = ({
                   <RadialGradient
                     c={vec(currentPoint.x, currentPoint.y)}
                     r={currentPoint.r * 2.5}
-                    colors={[
-                      'rgba(221, 187, 119, 0.95)',
-                      'rgba(221, 187, 119, 0.28)',
-                      'rgba(221, 187, 119, 0)',
-                    ]}
+                    colors={currentGlowColors}
                   />
                 </Circle>
                 <Circle
                   cx={currentPoint.x}
                   cy={currentPoint.y}
                   r={currentPoint.r * 1.15}
-                  color={colors.textPrimary}
+                  color={currentCoreColor}
                 />
               </Canvas>
 
@@ -529,7 +546,7 @@ export const EditorialLifeGrid: React.FC<EditorialLifeGridProps> = ({
       <View style={styles.legendRow}>
         <View style={styles.legendItem}>
           <View
-            style={[styles.legendDot, { backgroundColor: colors.livedCell }]}
+            style={[styles.legendDot, { backgroundColor: livedColor }]}
           />
           <Text
             style={[
@@ -559,7 +576,7 @@ export const EditorialLifeGrid: React.FC<EditorialLifeGridProps> = ({
           <View
             style={[
               styles.legendDot,
-              { backgroundColor: colors.christmasRed },
+              { backgroundColor: milestoneColor },
             ]}
           />
           <Text

@@ -1,5 +1,5 @@
 import React, { createContext, useMemo } from 'react';
-import { useColorScheme } from 'react-native';
+import { NativeModules, Platform, useColorScheme } from 'react-native';
 import {
   ColorPalette,
   autumnDayPalette,
@@ -16,6 +16,8 @@ import {
   tetNightPalette,
   valentineDayPalette,
   valentineNightPalette,
+  winterDayPalette,
+  winterNightPalette,
 } from './colors';
 import {
   SeasonalThemeConfig,
@@ -57,6 +59,15 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
   const rawSeasonal = useUIStore(state => state.seasonal);
   const birthDate = useUIStore(state => state.profile.birthDate);
 
+  React.useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const wallpaperModule = NativeModules.SeasonalWallpaperModule as
+      | { setAppearanceMode?: (mode: ThemePreference) => Promise<boolean> }
+      | undefined;
+    const update = wallpaperModule?.setAppearanceMode?.(preference);
+    void update?.catch(() => undefined);
+  }, [preference]);
+
   const seasonalPrefs = useMemo(
     () => normalizeSeasonalPreferences(rawSeasonal),
     [rawSeasonal],
@@ -78,7 +89,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     const isHalloween = activeTheme?.id === 'halloween';
     const isSpring = activeTheme?.id === 'spring';
     const isAutumn = activeTheme?.id === 'autumn';
-    const basePalette = isSpring
+    const isWinter = activeTheme?.id === 'winter';
+    const basePalette = isWinter
+      ? resolvedDark
+        ? winterNightPalette
+        : winterDayPalette
+      : isSpring
       ? resolvedDark
         ? springNightPalette
         : springDayPalette
@@ -121,7 +137,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
       !isValentine &&
       !isHalloween &&
       !isSpring &&
-      !isAutumn
+      !isAutumn &&
+      !isWinter
         ? {
             ...basePalette,
             accent: seasonalTokens.accent,

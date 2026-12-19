@@ -9,7 +9,11 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "start": "react-native start",
-    "test": "jest"
+    "test": "jest",
+    "generate:winter-scene-source": "node scripts/generateWinterSceneSource.cjs",
+    "generate:winter-wallpaper-scene": "node scripts/exportWinterWallpaperScene.cjs",
+    "check:winter-wallpaper-scene": "node scripts/exportWinterWallpaperScene.cjs --check",
+    "test:winter-wallpaper-export": "node --test scripts/exportWinterWallpaperScene.test.cjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^3.2.1",

@@ -520,15 +520,21 @@ vec3 swayOff(vec3 a,float flex,float gust){
   }
 
   const planeUp=new T.Plane(V(0,1,0),.02), planeDn=new T.Plane(V(0,-1,0),0), dimCol=new T.Color(.12,.20,.19);
-  function renderWorld(shadowFlag){
+  function renderWorld(shadowFlag, frameId){
     if(shadowFlag && sun.castShadow)R.shadowMap.needsUpdate=true;
-    updateMirror();
-    for(let i=0;i<reflHide.length;i++)reflHide[i].visible=false;
-    sky.position.copy(mirrorCam.position);
-    R.clippingPlanes=[planeUp];R.setRenderTarget(RT.refl);R.setClearColor(FOGC,1);R.clear();R.render(scene,mirrorCam);
-    for(let i=0;i<reflHide.length;i++)reflHide[i].visible=true;
-    sky.position.copy(cam.position);
-    if(RT.on){
+    const reflectionInterval=S.q===1?3:2;
+    const refractionInterval=S.q===1?4:3;
+    const updateReflection=frameId==null||frameId===1||frameId%reflectionInterval===0;
+    const updateRefraction=RT.on&&(frameId==null||frameId===1||frameId%refractionInterval===0);
+    if(updateReflection){
+      updateMirror();
+      for(let i=0;i<reflHide.length;i++)reflHide[i].visible=false;
+      sky.position.copy(mirrorCam.position);
+      R.clippingPlanes=[planeUp];R.setRenderTarget(RT.refl);R.setClearColor(FOGC,1);R.clear();R.render(scene,mirrorCam);
+      for(let i=0;i<reflHide.length;i++)reflHide[i].visible=true;
+      sky.position.copy(cam.position);
+    }
+    if(updateRefraction){
       const prev=[];for(let i=0;i<refrHide.length;i++){prev.push(refrHide[i].visible);refrHide[i].visible=false;}
       sky.visible=false;
       R.clippingPlanes=[planeDn];R.setRenderTarget(RT.refr);R.setClearColor(dimCol,1);R.clear();R.render(scene,cam);
@@ -1186,7 +1192,7 @@ vec3 swayOff(vec3 a,float flex,float gust){
     last = n;
     frame(dt);
     frameN++;
-    renderWorld(frameN === 1);
+    renderWorld(frameN === 1, frameN);
   }
 
   function sync(){

@@ -84,7 +84,81 @@ export function buildSpringSceneHtml(opts: SpringSceneOptions): string {
     fullScreen: !!opts.fullScreen,
     wishes: opts.wishes,
   });
-  const script = SPRING_SCENE_SCRIPT.replace('/*__SPRING_SCENE_CONFIG__*/', config);
+  const script = SPRING_SCENE_SCRIPT.replace('/*__SPRING_SCENE_CONFIG__*/', config)
+    .replace(
+      'frameN=0,fpsAcc=0,fpsN=0;',
+      'frameN=0,fpsAcc=0,fpsN=0,firstFrameReady=false;',
+    )
+    .replace("post({type:'ready'});", '')
+    .replace(
+      'renderWorld(frameN%2===1,frameN);',
+      "renderWorld(frameN%2===1,frameN);if(!firstFrameReady){firstFrameReady=true;post({type:'ready'});}",
+    )
+    .replace(
+      'R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:false',
+      'R=new T.WebGLRenderer({canvas:cv,antialias:false,alpha:false',
+    )
+    .replace(
+      'autoQuality:sceneConfig.autoQuality,autoScale:1,fullScreen',
+      'autoQuality:sceneConfig.autoQuality,fullScreen',
+    )
+    .replace(
+      'Math.min(devicePixelRatio||1,[.78,.96,1.25][q]*S.autoScale)',
+      'Math.min(devicePixelRatio||1,[1,1.08,1.25][q])',
+    )
+    .replace('const targetMs=[1000/30,1000/40,1000/60][S.q]', 'const targetMs=1000/60')
+    .replace('const now=performance.now(),target=[30,40,60][S.q]', 'const now=performance.now(),target=60')
+    .replace(
+      'if(S.q>0)HW.setQuality(S.q-1);\n      else if(S.autoScale>.72){S.autoScale=Math.max(.72,S.autoScale-.08);HW.setQuality(0)}',
+      'if(S.q>0)HW.setQuality(S.q-1);',
+    )
+    .replace(
+      'if(S.q===0&&S.autoScale<1){S.autoScale=Math.min(1,S.autoScale+.08);HW.setQuality(0)}\n    else if(S.q<autoQualityCeiling)',
+      'if(S.q<autoQualityCeiling)',
+    )
+    .replace('S.autoQuality=!!auto;S.autoScale=1;', 'S.autoQuality=!!auto;')
+    .replace(
+      'const PAL={forest:0x173d3a,lake:0x82c9c5,blossom:0xf4a6bf,blush:0xffe1e9,deep:0xe878a0,leaf:0x8ccb9b,sky:0xa8d9f5,sun:0xfff4d6};',
+      'const PAL={forest:0x173d3a,lake:0x317c79,blossom:0xe8a1bc,blush:0xffdce7,deep:0xc95682,leaf:0x8ccb9b,sky:0xa8d9f5,sun:0xfff4d6};',
+    )
+    .replace('for(let i=0;i<5200;i++)', 'for(let i=0;i<1800;i++)')
+    .replace('for(let i=0;i<340;i++)', 'for(let i=0;i<120;i++)')
+    .replace(
+      "x.strokeStyle='rgba(52,106,56,.42)';for(let i=0;i<520;i++){const px=rr()*w",
+      "x.strokeStyle='rgba(52,106,56,.42)';for(let i=0;i<180;i++){const px=rr()*w",
+    )
+    .replace(
+      'o[0]=lerp(.16,.045,a)+n*.035-alg*.025*(1-a);o[1]=lerp(.38,.17,a)+n*.045+alg*.035*(1-a);o[2]=lerp(.36,.22,a)+n*.045-alg*.015;',
+      'o[0]=lerp(.12,.07,a)+n*.035-alg*.025*(1-a);o[1]=lerp(.4,.26,a)+n*.045+alg*.035*(1-a);o[2]=lerp(.39,.32,a)+n*.045-alg*.015;',
+    )
+    .replace('uScat:{value:new T.Vector3(.16,.48,.47)}', 'uScat:{value:new T.Vector3(.192,.486,.475)}')
+    .replace('refl*vec3(.88,.96,.94)', 'refl*vec3(1.,.88,.92)')
+    .replace('vec3(1.,.66,.72)*uGold', 'vec3(1.,.72,.82)*uGold')
+    .replace('buildGrass(5200,820);buildLitter(1100);', 'buildGrass(1800,300);buildLitter(380);')
+    .replace('vertexColors:true}),n=26;let tries=0;', 'vertexColors:true}),n=12;let tries=0;')
+    .replace(
+      /leafN:3300,leaf:\.83,shadow:true/g,
+      'leafN:2500,leaf:1.0,shadow:true',
+    )
+    .replace('hemi.intensity=night?.56:.92;', 'hemi.intensity=night?.76:.92;')
+    .replace('sun.intensity=night?.28:1.62;', 'sun.intensity=night?.4:1.62;')
+    .replace('fillL.intensity=night?.52:.34;', 'fillL.intensity=night?.72:.34;')
+    .replace('uMoonLight.value=night?1:0;', 'uMoonLight.value=night?1.2:0;')
+    .replace(
+      'night?[.105,.2,.36]:[.16,.48,.47]',
+      'night?[.13,.34,.36]:[.192,.486,.475]',
+    )
+    .replace(
+      'updateLeaves(t,dt);updateButterflies(t);updateSparks(dt);',
+      'if(S.anim){updateLeaves(t,dt);updateButterflies(t);updateSparks(dt);}',
+    )
+    .replace('if(motes&&motes.visible)', 'if(S.anim&&motes&&motes.visible)')
+    .replace(
+      'const updateReflection=frameId==null||(S.q===0?frameId%2===1:S.q===1?frameId%3===0:frameId%2===1);\n  const updateRefraction=RT.on&&(frameId==null||(S.q===1?frameId%4===2:frameId%2===0));',
+      'const updateReflection=frameId==null||(S.q===0?frameId%2===1:S.q===1?frameId%3===0:frameId%2===1);\n  const updateRefraction=RT.on&&(frameId==null||(S.q===1?frameId%4===2:frameId%3===0));',
+    )
+    .replace(/0xf4a6bf/gi, '0xe8a1bc')
+    .replace(/244,166,191/g, '232,161,188');
   return `<!DOCTYPE html>
 <html lang="vi">
 <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />

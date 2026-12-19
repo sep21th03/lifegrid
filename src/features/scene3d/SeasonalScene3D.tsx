@@ -40,6 +40,7 @@ import { buildValentineSceneHtml } from './buildValentineSceneHtml';
 import { buildHalloweenSceneHtml } from './buildHalloweenSceneHtml';
 import { buildAutumnSceneHtml } from './buildAutumnSceneHtml';
 import { buildSpringSceneHtml } from './buildSpringSceneHtml';
+import { buildWinterSceneHtml } from './buildWinterSceneHtml';
 import {
   buildUnifiedSceneHostHtml,
   extractSceneScript,
@@ -51,7 +52,8 @@ export type Scene3DType =
   | 'valentine'
   | 'halloween'
   | 'spring'
-  | 'autumn';
+  | 'autumn'
+  | 'winter';
 
 const NativeWebView = WebView as unknown as React.ComponentType<
   WebViewProps & { ref?: React.Ref<WebView> }
@@ -135,12 +137,23 @@ export const SeasonalScene3D = forwardRef<
     const [hostReady, setHostReady] = useState(false);
     const [webReady, setWebReady] = useState(false);
     const [webglFailed, setWebglFailed] = useState(false);
+    const webglRetryCount = useRef(0);
+    const retryingSceneRef = useRef<Scene3DType | null>(null);
     const [wishText, setWishText] = useState<string | null>(null);
     const [appActive, setAppActive] = useState(true);
     const [scrolledOff, setScrolledOff] = useState(false);
     const wishTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
     const initialSceneTypeRef = useRef<Scene3DType>(sceneType);
     const mountedSceneRef = useRef<Scene3DType>(sceneType);
+    const appliedSceneSettingsRef = useRef({
+      isDark,
+      animationsEnabled,
+      snowEnabled,
+      quality,
+      autoQuality,
+      wishes: JSON.stringify(wishes),
+      paused: false,
+    });
 
     const sendScrollYToScene = (y: number) => {
       if (!webRef.current || !webReady) {
@@ -176,10 +189,31 @@ export const SeasonalScene3D = forwardRef<
 
     const wishOpacity = useSharedValue(0);
     const wishTranslate = useSharedValue(8);
+    const sceneOpacity = useSharedValue(0);
+
+    const sceneReadyStyle = useAnimatedStyle(() => ({
+      opacity: sceneOpacity.value,
+    }));
+
+    useEffect(() => {
+      sceneOpacity.value = withTiming(webReady ? 1 : 0, {
+        duration: webReady ? 420 : 120,
+      });
+    }, [sceneOpacity, webReady]);
 
     const buildScriptForScene = (target: Scene3DType): string => {
       const standalone =
-        target === 'spring'
+        target === 'winter'
+          ? buildWinterSceneHtml({
+              isDark,
+              anim: animationsEnabled,
+              snow: snowEnabled,
+              quality,
+              autoQuality,
+              fullScreen: fullScreenScroll,
+              wishes,
+            })
+          : target === 'spring'
           ? buildSpringSceneHtml({
               isDark,
               anim: animationsEnabled,
@@ -247,7 +281,21 @@ export const SeasonalScene3D = forwardRef<
       if (mountedSceneRef.current === sceneType) {
         return;
       }
+      if (retryingSceneRef.current === sceneType) {
+        retryingSceneRef.current = null;
+      } else {
+        webglRetryCount.current = 0;
+      }
       mountedSceneRef.current = sceneType;
+      appliedSceneSettingsRef.current = {
+        isDark,
+        animationsEnabled,
+        snowEnabled,
+        quality,
+        autoQuality,
+        wishes: JSON.stringify(wishes),
+        paused: false,
+      };
       setWebReady(false);
       setWishText(null);
       const script = buildScriptForScene(sceneType);
@@ -269,6 +317,11 @@ export const SeasonalScene3D = forwardRef<
 
     // Reset host tracking if WebView unmounts (e.g. user toggles 3D off & back on)
     useEffect(() => {
+      if (!enabled) {
+        setWebglFailed(false);
+        webglRetryCount.current = 0;
+        retryingSceneRef.current = null;
+      }
       if (!enabled || webglFailed) {
         setHostReady(false);
         setWebReady(false);
@@ -293,21 +346,48 @@ export const SeasonalScene3D = forwardRef<
     }, []);
 
     useEffect(() => {
+      if (!webReady || appliedSceneSettingsRef.current.isDark === isDark) {
+        return;
+      }
+      appliedSceneSettingsRef.current.isDark = isDark;
       inject(`window.__LG3D.setTheme(${isDark ? 'true' : 'false'});`);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isDark, webReady]);
 
     useEffect(() => {
+      if (
+        !webReady ||
+        appliedSceneSettingsRef.current.animationsEnabled === animationsEnabled
+      ) {
+        return;
+      }
+      appliedSceneSettingsRef.current.animationsEnabled = animationsEnabled;
       inject(`window.__LG3D.setAnim(${animationsEnabled ? 'true' : 'false'});`);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [animationsEnabled, webReady]);
 
     useEffect(() => {
+      if (
+        !webReady ||
+        appliedSceneSettingsRef.current.snowEnabled === snowEnabled
+      ) {
+        return;
+      }
+      appliedSceneSettingsRef.current.snowEnabled = snowEnabled;
       inject(`window.__LG3D.setSnow(${snowEnabled ? 'true' : 'false'});`);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [snowEnabled, webReady]);
 
     useEffect(() => {
+      if (
+        !webReady ||
+        (appliedSceneSettingsRef.current.quality === quality &&
+          appliedSceneSettingsRef.current.autoQuality === autoQuality)
+      ) {
+        return;
+      }
+      appliedSceneSettingsRef.current.quality = quality;
+      appliedSceneSettingsRef.current.autoQuality = autoQuality;
       inject(
         `window.__LG3D.setQuality(${quality},${autoQuality ? 'true' : 'false'});`,
       );
@@ -316,11 +396,23 @@ export const SeasonalScene3D = forwardRef<
 
     useEffect(() => {
       const paused = !isFocused || !appActive || !enabled || scrolledOff;
+      if (!webReady || appliedSceneSettingsRef.current.paused === paused) {
+        return;
+      }
+      appliedSceneSettingsRef.current.paused = paused;
       inject(`window.__LG3D.setPaused(${paused ? 'true' : 'false'});`);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isFocused, appActive, enabled, scrolledOff, webReady]);
 
     useEffect(() => {
+      const serializedWishes = JSON.stringify(wishes);
+      if (
+        !webReady ||
+        appliedSceneSettingsRef.current.wishes === serializedWishes
+      ) {
+        return;
+      }
+      appliedSceneSettingsRef.current.wishes = serializedWishes;
       inject(`window.__LG3D.setWishes(${JSON.stringify(wishes)});`);
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [wishes, webReady]);
@@ -409,6 +501,9 @@ export const SeasonalScene3D = forwardRef<
           type?: string;
           text?: string;
           duration?: number;
+          reason?: string;
+          scene?: string;
+          stack?: string;
           target?: 'tree' | 'star' | 'man' | 'gift';
         };
         if (payload.type === 'hostReady') {
@@ -416,7 +511,23 @@ export const SeasonalScene3D = forwardRef<
         } else if (payload.type === 'ready') {
           setWebReady(true);
         } else if (payload.type === 'webglError') {
-          setWebglFailed(true);
+          console.error(
+            '[SeasonalScene3D] WebGL scene failed:',
+            payload.scene,
+            payload.reason,
+            payload.stack,
+          );
+          if (webglRetryCount.current === 0 && webRef.current) {
+            webglRetryCount.current = 1;
+            retryingSceneRef.current = sceneType;
+            setHostReady(false);
+            setWebReady(false);
+            setWishText(null);
+            mountedSceneRef.current = initialSceneTypeRef.current;
+            webRef.current.reload();
+          } else {
+            setWebglFailed(true);
+          }
         } else if (payload.type === 'wish' && payload.text) {
           showWish(payload.text, payload.duration ?? 0);
         } else if (payload.type === 'hideWish') {
@@ -474,7 +585,12 @@ export const SeasonalScene3D = forwardRef<
     const isHalloween = sceneType === 'halloween';
     const isSpring = sceneType === 'spring';
     const isAutumn = sceneType === 'autumn';
-    const midSkyStop = isSpring
+    const isWinter = sceneType === 'winter';
+    const midSkyStop = isWinter
+      ? isDark
+        ? '#243954'
+        : '#DCEBF5'
+      : isSpring
       ? isDark
         ? '#27324F'
         : '#D8ECF3'
@@ -497,12 +613,20 @@ export const SeasonalScene3D = forwardRef<
             : isDark
               ? '#0B252A'
               : '#DCE9EC';
-    const springBlendColor = fullScreenScroll
+    const sceneBlendColor = fullScreenScroll
       ? isDark
         ? colors.background
-        : '#173D3A'
+        : isWinter
+          ? '#285775'
+          : '#317C79'
       : colors.background;
-    const springBlendOpacity = fullScreenScroll ? '0.38' : '0.92';
+    const sceneBlendOpacity = fullScreenScroll
+      ? isDark
+        ? '0.2'
+        : isWinter
+          ? '0.08'
+          : '0.16'
+      : '0.86';
 
     return (
       <Animated.View
@@ -562,7 +686,10 @@ export const SeasonalScene3D = forwardRef<
 
         {/* Live Offline 3D Three.js Hero Layer (Persistent WebView — instant theme hot-swap) */}
         {showWebGL ? (
-          <View style={styles.fullBackground} pointerEvents="none">
+          <Animated.View
+            style={[styles.fullBackground, sceneReadyStyle]}
+            pointerEvents="none"
+          >
             <NativeWebView
               ref={webRef}
               originWhitelist={['*']}
@@ -580,7 +707,7 @@ export const SeasonalScene3D = forwardRef<
               androidLayerType="hardware"
               onMessage={handleMessage}
             />
-          </View>
+          </Animated.View>
         ) : (
           <View style={styles.fallbackWrap} pointerEvents="none">
             <Illustration3D
@@ -591,14 +718,16 @@ export const SeasonalScene3D = forwardRef<
                     ? 'capsule'
                     : isTet
                       ? 'tet_envelope'
-                      : 'christmas_tree'
+                      : isWinter
+                        ? 'hourglass'
+                        : 'christmas_tree'
               }
               size={160}
             />
           </View>
         )}
 
-        {isSpring ? (
+        {isSpring || isWinter ? (
           <Svg
             width="100%"
             height={height}
@@ -607,7 +736,7 @@ export const SeasonalScene3D = forwardRef<
           >
             <Defs>
               <LinearGradient
-                id="springSceneBlend"
+                id="seasonalSceneBlend"
                 x1="0%"
                 y1="0%"
                 x2="0%"
@@ -619,19 +748,19 @@ export const SeasonalScene3D = forwardRef<
                   stopOpacity="0"
                 />
                 <Stop
-                  offset="62%"
+                  offset="60%"
                   stopColor={colors.background}
                   stopOpacity="0"
                 />
                 <Stop
                   offset="82%"
-                  stopColor={springBlendColor}
-                  stopOpacity={fullScreenScroll ? '0.12' : '0.35'}
+                  stopColor={sceneBlendColor}
+                  stopOpacity={fullScreenScroll ? (isWinter ? '0.03' : '0.06') : '0.24'}
                 />
                 <Stop
                   offset="100%"
-                  stopColor={springBlendColor}
-                  stopOpacity={springBlendOpacity}
+                  stopColor={sceneBlendColor}
+                  stopOpacity={sceneBlendOpacity}
                 />
               </LinearGradient>
             </Defs>
@@ -640,7 +769,7 @@ export const SeasonalScene3D = forwardRef<
               y="0"
               width="100%"
               height="100%"
-              fill="url(#springSceneBlend)"
+              fill="url(#seasonalSceneBlend)"
             />
           </Svg>
         ) : null}

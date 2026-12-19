@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, NativeModules, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Bug, Check, CircleSlash, Sparkles } from 'lucide-react-native';
@@ -26,6 +26,19 @@ type Props = NativeStackScreenProps<
 >;
 
 const REGIONS: SeasonalRegionId[] = ['VN', 'NORTH', 'SOUTH', 'GLOBAL'];
+type WinterWallpaperQuality = 'power_saving' | 'balanced' | 'high';
+
+interface SeasonalWallpaperNativeModule {
+  getQualityPreset(): Promise<WinterWallpaperQuality>;
+  setQualityPreset(presetId: WinterWallpaperQuality): Promise<boolean>;
+  openWallpaperPreview(): Promise<boolean>;
+}
+
+const WINTER_WALLPAPER_QUALITIES: { id: WinterWallpaperQuality; labelKey: string }[] = [
+  { id: 'power_saving', labelKey: 'seasonal.wallpaperPowerSaving' },
+  { id: 'balanced', labelKey: 'seasonal.wallpaperBalanced' },
+  { id: 'high', labelKey: 'seasonal.wallpaperHigh' },
+];
 
 export const SeasonalThemeSettingsScreen: React.FC<Props> = ({
   navigation,
@@ -41,6 +54,60 @@ export const SeasonalThemeSettingsScreen: React.FC<Props> = ({
   const rawSeasonal = useUIStore(state => state.seasonal);
   const updateSeasonal = useUIStore(state => state.updateSeasonal);
   const prefs = normalizeSeasonalPreferences(rawSeasonal);
+  const wallpaperModule = NativeModules.SeasonalWallpaperModule as
+    | SeasonalWallpaperNativeModule
+    | undefined;
+  const [wallpaperQuality, setWallpaperQuality] = React.useState<WinterWallpaperQuality>('balanced');
+  const [wallpaperBusy, setWallpaperBusy] = React.useState(false);
+  const canConfigureWallpaper =
+    Platform.OS === 'android' && !!wallpaperModule;
+
+  React.useEffect(() => {
+    let active = true;
+    if (!canConfigureWallpaper || !wallpaperModule) return () => { active = false; };
+    wallpaperModule
+      .getQualityPreset()
+      .then(preset => {
+        if (active && WINTER_WALLPAPER_QUALITIES.some(option => option.id === preset)) {
+          setWallpaperQuality(preset);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [canConfigureWallpaper, wallpaperModule]);
+
+  const handleWallpaperQualityChange = async (preset: WinterWallpaperQuality) => {
+    if (!wallpaperModule) return;
+    const previousPreset = wallpaperQuality;
+    setWallpaperQuality(preset);
+    setWallpaperBusy(true);
+    try {
+      const saved = await wallpaperModule.setQualityPreset(preset);
+      if (!saved) throw new Error('Wallpaper quality preset was not saved');
+    } catch {
+      setWallpaperQuality(previousPreset);
+      Alert.alert(t('seasonal.wallpaperErrorTitle'), t('seasonal.wallpaperSaveError'));
+    } finally {
+      setWallpaperBusy(false);
+    }
+  };
+
+  const handleOpenWallpaperPreview = async () => {
+    if (!wallpaperModule) return;
+    setWallpaperBusy(true);
+    try {
+      const saved = await wallpaperModule.setQualityPreset(wallpaperQuality);
+      if (!saved) throw new Error('Wallpaper quality preset was not saved');
+      const opened = await wallpaperModule.openWallpaperPreview();
+      if (!opened) throw new Error('Wallpaper preview did not open');
+    } catch {
+      Alert.alert(t('seasonal.wallpaperErrorTitle'), t('seasonal.wallpaperPreviewError'));
+    } finally {
+      setWallpaperBusy(false);
+    }
+  };
 
   // In Debug Mode: expose all 12 seasonal themes for testing.
   // In normal mode: only surface events that are currently active or upcoming soon!
@@ -191,6 +258,65 @@ export const SeasonalThemeSettingsScreen: React.FC<Props> = ({
           />
         </View>
       </View>
+
+      {canConfigureWallpaper ? (
+        <View style={styles.section}>
+          <SectionHeader title={t('seasonal.wallpaperTitle')} />
+          <Text style={[typography.caption, styles.sectionHint, { color: colors.textSecondary }]}>
+            {t('seasonal.wallpaperDescription')}
+          </Text>
+          <Text style={[typography.caption, styles.wallpaperPresetLabel, { color: colors.textSecondary }]}>
+            {t('seasonal.wallpaperQualityTitle')}
+          </Text>
+          <View style={styles.wallpaperQualityRow}>
+            {WINTER_WALLPAPER_QUALITIES.map(option => {
+              const selected = wallpaperQuality === option.id;
+              return (
+                <Pressable
+                  key={option.id}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected, disabled: wallpaperBusy }}
+                  disabled={wallpaperBusy}
+                  onPress={() => {
+                    handleWallpaperQualityChange(option.id);
+                  }}
+                  style={[
+                    styles.wallpaperQualityOption,
+                    {
+                      backgroundColor: selected ? colors.accentSoft : colors.surface,
+                      borderColor: selected ? colors.accent : colors.border,
+                    },
+                  ]}
+                >
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      typography.caption,
+                      styles.wallpaperQualityText,
+                      selected && styles.wallpaperQualityTextSelected,
+                      { color: selected ? colors.accent : colors.textSecondary },
+                    ]}
+                  >
+                    {t(option.labelKey)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            disabled={wallpaperBusy}
+            onPress={() => {
+              handleOpenWallpaperPreview();
+            }}
+            style={[styles.wallpaperPreviewButton, { backgroundColor: colors.accent }]}
+          >
+            <Text style={[typography.body, styles.wallpaperPreviewButtonText, { color: colors.accentText }]}>
+              {t('seasonal.wallpaperPreviewCta')}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {/* Theme Picker (Upcoming Suggestions in Normal Mode, All 12 in Debug Mode) */}
       <View style={styles.section}>
@@ -459,6 +585,41 @@ const styles = StyleSheet.create({
   },
   sectionHint: {
     marginBottom: spacing.sm,
+  },
+  wallpaperPresetLabel: {
+    marginBottom: spacing.xs,
+  },
+  wallpaperQualityRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+  },
+  wallpaperQualityOption: {
+    flexGrow: 1,
+    minWidth: '30%',
+    minHeight: touchTarget.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
+    borderWidth: hairline,
+    borderRadius: radius.pill,
+  },
+  wallpaperPreviewButton: {
+    minHeight: touchTarget.comfortable,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: spacing.md,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+  },
+  wallpaperQualityText: {
+    fontWeight: '400',
+  },
+  wallpaperQualityTextSelected: {
+    fontWeight: '600',
+  },
+  wallpaperPreviewButtonText: {
+    fontWeight: '600',
   },
   chipWrap: {
     flexDirection: 'row',

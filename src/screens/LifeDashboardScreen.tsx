@@ -59,6 +59,7 @@ import { Badge } from '../components/Badge';
 import { AppSwitch } from '../components/AppSwitch';
 import { SegmentedControl } from '../components/SegmentedControl';
 import { PressableScale } from '../components/v2/PressableScale';
+import { SpringMoodArtwork } from '../components/SpringMoodArtwork';
 import {
   SeasonalScene3D,
   SeasonalScene3DRef,
@@ -136,6 +137,52 @@ const MOOD_BAUBLES: MoodBaubleSpec[] = [
     c2: '#6B5D80',
     c3: '#342B42',
   },
+];
+
+const SPRING_BLOSSOMS: MoodBaubleSpec[] = [
+  {
+    id: 'great',
+    treeHex: '#E8A1BC',
+    c1: '#FFF3C9',
+    c2: '#F6C96D',
+    c3: '#B66B53',
+  },
+  {
+    id: 'happy',
+    treeHex: '#F4A6BF',
+    c1: '#FFF0F3',
+    c2: '#F4A6BF',
+    c3: '#A94D72',
+  },
+  {
+    id: 'neutral',
+    treeHex: '#A8D9F5',
+    c1: '#F0F9F5',
+    c2: '#A8D9F5',
+    c3: '#53758A',
+  },
+  {
+    id: 'tired',
+    treeHex: '#AFC4DC',
+    c1: '#EDF3FF',
+    c2: '#AFC4DC',
+    c3: '#526782',
+  },
+  {
+    id: 'difficult',
+    treeHex: '#D998AE',
+    c1: '#FBEAF0',
+    c2: '#D998AE',
+    c3: '#89566A',
+  },
+];
+
+const WINTER_CRYSTALS: MoodBaubleSpec[] = [
+  { id: 'great', treeHex: '#65DDB5', c1: '#E8FFF7', c2: '#65DDB5', c3: '#226B59' },
+  { id: 'happy', treeHex: '#86BFD9', c1: '#F1FAFF', c2: '#86BFD9', c3: '#285775' },
+  { id: 'neutral', treeHex: '#B5DDF5', c1: '#FFFFFF', c2: '#B5DDF5', c3: '#527F99' },
+  { id: 'tired', treeHex: '#8EA9C6', c1: '#F0F5FC', c2: '#8EA9C6', c3: '#405A78' },
+  { id: 'difficult', treeHex: '#A58BE8', c1: '#F4F0FF', c2: '#A58BE8', c3: '#59458C' },
 ];
 
 const TET_LANTERNS: MoodBaubleSpec[] = [
@@ -701,6 +748,51 @@ const LuxuryGlassBauble: React.FC<{
   </View>
 );
 
+const WinterIceMood: React.FC<{
+  spec: MoodBaubleSpec;
+  selected: boolean;
+  accent: string;
+}> = ({ spec, selected, accent }) => (
+  <View
+    style={[
+      styles.baubleContainer,
+      selected && { transform: [{ translateY: -3 }, { scale: 1.07 }] },
+    ]}
+  >
+    <Svg width={48} height={54} viewBox="0 0 48 54">
+      {selected ? (
+        <Circle
+          cx={24}
+          cy={27}
+          r={21}
+          fill="none"
+          stroke={accent}
+          strokeOpacity={0.45}
+          strokeWidth={2}
+        />
+      ) : null}
+      <Circle cx={24} cy={27} r={17.5} fill={`${spec.treeHex}20`} />
+      <SvgPath
+        d="M24 8V46M7.5 17.5l33 19M7.5 36.5l33-19"
+        fill="none"
+        stroke={spec.c2}
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <SvgPath
+        d="M24 8l-4 5m4-5 4 5M24 46l-4-5m4 5 4-5M7.5 17.5l6.3.8m-6.3-.8 2.2 5.9m28.8 12.1-6.3-.8m6.3.8-2.2-5.9M7.5 36.5l6.3-.8m-6.3.8 2.2-5.9m28.8-12.1-6.3.8m6.3-.8-2.2 5.9"
+        fill="none"
+        stroke={spec.c1}
+        strokeWidth={1.7}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx={24} cy={27} r={4.5} fill={spec.c1} stroke={spec.c3} strokeWidth={1.2} />
+    </Svg>
+  </View>
+);
+
 const StarDivider: React.FC<{ gold: string }> = ({ gold }) => (
   <View style={styles.ornDivider} pointerEvents="none">
     <View style={[styles.ornLine, { backgroundColor: `${gold}44` }]} />
@@ -873,23 +965,28 @@ export const LifeDashboardScreen: React.FC = () => {
   const isHalloween = activeSeasonalTheme?.id === 'halloween';
   const isSpring = activeSeasonalTheme?.id === 'spring';
   const isAutumn = activeSeasonalTheme?.id === 'autumn';
+  const isWinter = activeSeasonalTheme?.id === 'winter';
+  const isIceInteraction = isSpring || isWinter;
   const activeSceneType:
     | 'christmas'
     | 'lunar-new-year'
     | 'valentine'
     | 'halloween'
     | 'spring'
-    | 'autumn' = isAutumn
-    ? 'autumn'
-    : isSpring
-      ? 'spring'
-      : isHalloween
-        ? 'halloween'
-        : isValentine
-          ? 'valentine'
-          : isTet
-            ? 'lunar-new-year'
-            : 'christmas';
+    | 'autumn'
+    | 'winter' = isWinter
+    ? 'winter'
+    : isAutumn
+      ? 'autumn'
+      : isSpring
+        ? 'spring'
+        : isHalloween
+          ? 'halloween'
+          : isValentine
+            ? 'valentine'
+            : isTet
+              ? 'lunar-new-year'
+              : 'christmas';
   const { contentMaxWidth, horizontalPadding } = useResponsive();
   const insets = useSafeAreaInsets();
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -928,9 +1025,10 @@ export const LifeDashboardScreen: React.FC = () => {
   const sceneQuality = seasonal.sceneQuality ?? 0;
   const autoSceneQuality = seasonal.sceneQualityAuto ?? true;
   const sceneQualityPreference = autoSceneQuality ? 'auto' : String(sceneQuality);
-  // Keep the 3D seasonal scene behind transparent content for Spring and Autumn.
+  // Keep eligible seasonal scenes behind transparent content while scrolling.
   const transparentScrollBg =
-    (isAutumn || isSpring) && (seasonal.transparentScrollBg ?? false);
+    (isAutumn || isSpring || isWinter) &&
+    (seasonal.transparentScrollBg ?? false);
   const animationsEnabled = seasonal.animationsEnabled;
 
   const sceneRef = useRef<SeasonalScene3DRef>(null);
@@ -963,45 +1061,74 @@ export const LifeDashboardScreen: React.FC = () => {
   const lifePercent = Math.round(summary.lifeProgressRatio * 100);
   const yearPercent = Math.round(summary.yearProgressRatio * 100);
 
-  // Use crisp light ink and a tight dark shadow over the full-screen seasonal 3D scene.
-  const overAutumn3D = (isAutumn || isSpring) && scene3dEnabled && transparentScrollBg;
-  const bodyInkPrimary = overAutumn3D ? '#FFF7EA' : colors.textPrimary;
-  const bodyInkSecondary = overAutumn3D ? '#E2E6DC' : colors.textSecondary;
-  const bodyInkGold = overAutumn3D ? '#FFD584' : colors.gold;
+  // Use high-contrast ink over the full-screen seasonal 3D scene.
+  const overSeasonal3D =
+    (isAutumn || isSpring || isWinter) && scene3dEnabled && transparentScrollBg;
+  const sceneAccent = isSpring
+    ? '#E8A1BC'
+    : isWinter
+      ? isDark
+        ? '#B5DDF5'
+        : '#285775'
+      : '#FFD584';
+  const sceneTextPrimary = isWinter && !isDark ? '#183B50' : '#F5FAF7';
+  const sceneTextSecondary = isWinter && !isDark ? '#46677D' : '#D9E7E1';
+  const bodyInkPrimary = overSeasonal3D ? sceneTextPrimary : colors.textPrimary;
+  const bodyInkSecondary = overSeasonal3D ? sceneTextSecondary : colors.textSecondary;
+  const bodyInkGold = overSeasonal3D ? sceneAccent : colors.gold;
   const headerInkPrimary =
-    (isAutumn || isSpring) && scene3dEnabled ? '#FFF7EA' : colors.textPrimary;
+    (isAutumn || isSpring || isWinter) && scene3dEnabled
+      ? sceneTextPrimary
+      : colors.textPrimary;
   const headerInkSecondary =
-    (isAutumn || isSpring) && scene3dEnabled ? '#E4E8DF' : colors.textSecondary;
-  const headerInkGold = (isAutumn || isSpring) && scene3dEnabled ? '#FFD584' : colors.gold;
+    (isAutumn || isSpring || isWinter) && scene3dEnabled
+      ? sceneTextSecondary
+      : colors.textSecondary;
+  const headerInkGold =
+    (isAutumn || isSpring || isWinter) && scene3dEnabled
+      ? sceneAccent
+      : colors.gold;
 
   // Crisp textShadow ONLY when rendering light text over a dark/rich 3D scene
   const readableShadow = useMemo(
     () =>
-      isDark || overAutumn3D
+      isDark || overSeasonal3D
         ? {
-            textShadowColor: overAutumn3D
-              ? 'rgba(10, 18, 15, 0.88)'
+            textShadowColor: overSeasonal3D
+              ? isWinter && !isDark
+                ? 'rgba(241, 246, 250, 0.92)'
+                : 'rgba(10, 18, 15, 0.88)'
               : colors.textHalo,
             textShadowOffset: { width: 0, height: 1 },
             textShadowRadius: 4,
           }
         : {},
-    [colors.textHalo, isDark, overAutumn3D],
+    [colors.textHalo, isDark, isWinter, overSeasonal3D],
+  );
+
+  const upcomingTextShadow = useMemo(
+    () =>
+      isDark || overSeasonal3D
+        ? { ...readableShadow, textShadowRadius: 1 }
+        : {},
+    [isDark, overSeasonal3D, readableShadow],
   );
 
   const headerShadow = useMemo(
     () =>
-      isDark || ((isAutumn || isSpring) && scene3dEnabled)
+      isDark || ((isAutumn || isSpring || isWinter) && scene3dEnabled)
         ? {
             textShadowColor:
-              (isAutumn || isSpring) && scene3dEnabled
-                ? 'rgba(10, 18, 15, 0.90)'
+              (isAutumn || isSpring || isWinter) && scene3dEnabled
+                ? isWinter && !isDark
+                  ? 'rgba(241, 246, 250, 0.92)'
+                  : 'rgba(10, 18, 15, 0.90)'
                 : colors.textHalo,
             textShadowOffset: { width: 0, height: 1 },
             textShadowRadius: 4,
           }
         : {},
-    [colors.textHalo, isAutumn, isDark, isSpring, scene3dEnabled],
+    [colors.textHalo, isAutumn, isDark, isSpring, isWinter, scene3dEnabled],
   );
 
   useEffect(() => {
@@ -1049,6 +1176,10 @@ export const LifeDashboardScreen: React.FC = () => {
   );
 
   const heroViewportHeight = 424 + insets.top;
+  const bottomScrollPadding = Math.max(
+    112,
+    64 + Math.max(insets.bottom + 8, 14) + 20,
+  );
 
   const scenePointAt = useCallback(
     (absX: number, absY: number) => ({
@@ -1068,14 +1199,14 @@ export const LifeDashboardScreen: React.FC = () => {
       }
       heroDragActiveRef.current = true;
       setHeroDragActive(true);
-      if (isSpring) {
+      if (isIceInteraction) {
         const point = scenePointAt(absX, absY);
         sceneRef.current?.startWaterWake(point.x, point.y);
       } else {
         sceneRef.current?.orbitStart();
       }
     },
-    [isSpring, scene3dEnabled, scenePointAt],
+    [isIceInteraction, scene3dEnabled, scenePointAt],
   );
 
   const updateHeroDrag = useCallback(
@@ -1083,27 +1214,27 @@ export const LifeDashboardScreen: React.FC = () => {
       if (!heroDragActiveRef.current) {
         return;
       }
-      if (isSpring) {
+      if (isIceInteraction) {
         const point = scenePointAt(absX, absY);
         sceneRef.current?.moveWaterWake(point.x, point.y);
       } else if (screenWidth > 0) {
         sceneRef.current?.orbitMove(translationX / screenWidth);
       }
     },
-    [isSpring, scenePointAt, screenWidth],
+    [isIceInteraction, scenePointAt, screenWidth],
   );
 
   const endHeroDrag = useCallback(() => {
     if (heroDragActiveRef.current) {
       heroDragActiveRef.current = false;
-      if (isSpring) {
+      if (isIceInteraction) {
         sceneRef.current?.endWaterWake();
       } else {
         sceneRef.current?.orbitEnd();
       }
     }
     setHeroDragActive(false);
-  }, [isSpring]);
+  }, [isIceInteraction]);
 
   const tapHeroAt = useCallback(
     (absX: number, absY: number) => {
@@ -1308,7 +1439,11 @@ export const LifeDashboardScreen: React.FC = () => {
         animationsEnabled ? 360 : 0,
       );
       setMoodNote(
-        isAutumn
+        isSpring
+          ? isVi
+            ? `Cánh hoa cảm xúc "${moodName.toLowerCase()}" vừa điểm tô mặt hồ Xuân.`
+            : `A "${moodName.toLowerCase()}" sakura blossom just brightened the spring lake.`
+          : isAutumn
           ? isVi
             ? `Một chiếc lá phong "${moodName.toLowerCase()}" vừa rơi xuống mặt hồ.`
             : `A "${moodName.toLowerCase()}" maple leaf just drifted onto the lake.`
@@ -1753,7 +1888,7 @@ export const LifeDashboardScreen: React.FC = () => {
         scrollEventThrottle={16}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingBottom: 112 },
+          { paddingBottom: bottomScrollPadding },
         ]}
       >
         {/* Transparent Hero Window over the 3D Scene (relays taps & horizontal orbit to 3D with vertical scroll lock) */}
@@ -1774,7 +1909,7 @@ export const LifeDashboardScreen: React.FC = () => {
                 <Svg width={10} height={10} viewBox="0 0 24 24">
                   <SvgPath
                     d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"
-                    fill={colors.gold}
+                    fill={isSpring || isWinter ? sceneAccent : colors.gold}
                   />
                 </Svg>
                 <Text
@@ -1819,12 +1954,18 @@ export const LifeDashboardScreen: React.FC = () => {
                 styles.sceneControlBtn,
                 {
                   borderColor:
-                    (isAutumn || isSpring) && scene3dEnabled
-                      ? 'rgba(255, 213, 132, 0.55)'
+                    (isAutumn || isSpring || isWinter) && scene3dEnabled
+                      ? isSpring
+                        ? 'rgba(232, 161, 188, 0.55)'
+                        : isWinter
+                          ? 'rgba(181, 221, 245, 0.55)'
+                        : 'rgba(255, 213, 132, 0.55)'
                       : colors.borderStrong,
                   backgroundColor:
-                    (isAutumn || isSpring) && scene3dEnabled
-                      ? 'rgba(20, 31, 27, 0.42)'
+                    (isAutumn || isSpring || isWinter) && scene3dEnabled
+                      ? isWinter
+                        ? 'rgba(16, 28, 53, 0.42)'
+                        : 'rgba(20, 31, 27, 0.42)'
                       : 'transparent',
                 },
               ]}
@@ -1890,8 +2031,8 @@ export const LifeDashboardScreen: React.FC = () => {
                 style={[
                   styles.seasonPill,
                   {
-                    borderColor: overAutumn3D
-                      ? 'rgba(255, 213, 132, 0.50)'
+                    borderColor: overSeasonal3D
+                      ? `${sceneAccent}80`
                       : colors.borderStrong,
                   },
                 ]}
@@ -1899,7 +2040,11 @@ export const LifeDashboardScreen: React.FC = () => {
                 <View
                   style={[
                     styles.seasonPillDot,
-                    { backgroundColor: colors.christmasRed },
+                    {
+                      backgroundColor: isSpring
+                        ? sceneAccent
+                        : colors.christmasRed,
+                    },
                   ]}
                 />
                 <Text
@@ -2061,8 +2206,14 @@ export const LifeDashboardScreen: React.FC = () => {
                   <Svg width="100%" height={4}>
                     <Defs>
                       <LinearGradient id="lifeGrad" x1="0" y1="0" x2="1" y2="0">
-                        <Stop offset="0%" stopColor={colors.christmasRed} />
-                        <Stop offset="100%" stopColor={colors.gold} />
+                        <Stop
+                          offset="0%"
+                          stopColor={isSpring ? '#E8A1BC' : colors.christmasRed}
+                        />
+                        <Stop
+                          offset="100%"
+                          stopColor={colors.gold}
+                        />
                       </LinearGradient>
                     </Defs>
                     <Rect
@@ -2080,7 +2231,9 @@ export const LifeDashboardScreen: React.FC = () => {
           </View>
 
           <View style={styles.onThisDayWrap}>
-            <OnThisDayCard overDarkScene={overAutumn3D} />
+            <OnThisDayCard
+              overDarkScene={overSeasonal3D && !(isWinter && !isDark)}
+            />
           </View>
 
           <StarDivider gold={bodyInkGold} />
@@ -2098,15 +2251,16 @@ export const LifeDashboardScreen: React.FC = () => {
               milestones={milestones}
               memories={memories}
               animationsEnabled={animationsEnabled}
-              overDarkScene={overAutumn3D}
+              overDarkScene={overSeasonal3D && !(isWinter && !isDark)}
+              isSpring={isSpring}
               onSelectCell={setPreviewCell}
               onOpenFullScreen={() => setFullScreenGridOpen(true)}
             />
           </View>
 
-          <StarDivider gold={colors.gold} />
+          <StarDivider gold={bodyInkGold} />
 
-          {/* 4. LUXURY 3D GLASS BAUBLE MOOD SELECTION */}
+          {/* 4. SEASONAL MOOD SELECTION */}
           <View style={styles.sectionBlock}>
             <Text
               style={[
@@ -2146,7 +2300,11 @@ export const LifeDashboardScreen: React.FC = () => {
             </View>
 
             <View style={styles.moodsRow}>
-              {(isAutumn
+              {(isWinter
+                ? WINTER_CRYSTALS
+                : isSpring
+                ? SPRING_BLOSSOMS
+                : isAutumn
                 ? AUTUMN_MAPLES
                 : isHalloween
                   ? HALLOWEEN_PUMPKINS
@@ -2166,12 +2324,38 @@ export const LifeDashboardScreen: React.FC = () => {
                     accessibilityLabel={label}
                     style={styles.moodItem}
                   >
-                    {isAutumn ? (
+                    {isSpring ? (
+                      <View
+                        style={[
+                          styles.baubleContainer,
+                          selected && {
+                            transform: [{ translateY: -3 }, { scale: 1.07 }],
+                          },
+                        ]}
+                      >
+                        {selected ? (
+                          <View
+                            pointerEvents="none"
+                            style={[
+                              styles.springMoodHalo,
+                              { borderColor: `${sceneAccent}CC` },
+                            ]}
+                          />
+                        ) : null}
+                        <SpringMoodArtwork mood={spec.id} size={48} />
+                      </View>
+                    ) : isWinter ? (
+                      <WinterIceMood
+                        spec={spec}
+                        selected={selected}
+                        accent={bodyInkGold}
+                      />
+                    ) : isAutumn ? (
                       <AutumnMapleMood
                         spec={spec}
                         index={idx}
                         selected={selected}
-                        isDark={isDark || overAutumn3D}
+                        isDark={isDark || (overSeasonal3D && !(isWinter && !isDark))}
                         gold={bodyInkGold}
                       />
                     ) : isHalloween ? (
@@ -2199,7 +2383,7 @@ export const LifeDashboardScreen: React.FC = () => {
                       <LuxuryGlassBauble
                         spec={spec}
                         selected={selected}
-                        gold={colors.gold}
+                        gold={bodyInkGold}
                       />
                     )}
                     <Text
@@ -2229,7 +2413,8 @@ export const LifeDashboardScreen: React.FC = () => {
                     flyingBaubleStyle,
                     {
                       backgroundColor: flyingColor,
-                      borderColor: colors.gold,
+                      borderColor:
+                        isSpring || isWinter ? sceneAccent : colors.gold,
                     },
                   ]}
                 />
@@ -2245,10 +2430,18 @@ export const LifeDashboardScreen: React.FC = () => {
             >
               {moodNote ??
                 (scene3dEnabled
-                  ? isAutumn
+                  ? isSpring
+                    ? isVi
+                      ? 'Chọn một cánh hoa cảm xúc để ghi dấu ngày hôm nay bên hồ Xuân.'
+                      : 'Choose a sakura mood blossom to mark today by the spring lake.'
+                    : isAutumn
                     ? isVi
                       ? 'Chọn một chiếc lá phong cảm xúc để thả nhẹ xuống mặt hồ thu.'
                       : 'Pick a maple leaf mood to drift gently onto the autumn lake.'
+                    : isWinter
+                    ? isVi
+                      ? 'Chọn một tinh thể băng để lưu lại cảm xúc hôm nay bên hồ đông.'
+                      : 'Choose an ice crystal to mark today beside the frozen lake.'
                     : isHalloween
                     ? isVi
                       ? 'Chọn một cảm xúc để thắp một quả bí ngô mới trong khu vườn đêm nay.'
@@ -2270,7 +2463,7 @@ export const LifeDashboardScreen: React.FC = () => {
             </Text>
           </View>
 
-          <StarDivider gold={colors.gold} />
+          <StarDivider gold={bodyInkGold} />
 
           {/* 5. TRANSPARENT 2-COLUMN SHORTCUTS WITH DEDICATED ICONS */}
           <View style={styles.sectionBlock}>
@@ -2309,7 +2502,17 @@ export const LifeDashboardScreen: React.FC = () => {
                       <IconComp
                         size={16}
                         color={
-                          item.festive ? colors.christmasRed : colors.gold
+                          overSeasonal3D
+                            ? isSpring
+                              ? '#C95682'
+                              : isWinter
+                                ? isDark
+                                  ? '#B5DDF5'
+                                  : '#285775'
+                                : '#A9682A'
+                            : item.festive
+                              ? colors.christmasRed
+                              : colors.gold
                         }
                         strokeWidth={1.75}
                       />
@@ -2349,7 +2552,7 @@ export const LifeDashboardScreen: React.FC = () => {
             <Text
               style={[
                 typography.editorialSection,
-                readableShadow,
+                upcomingTextShadow,
                 { color: bodyInkPrimary },
               ]}
             >
@@ -2360,7 +2563,7 @@ export const LifeDashboardScreen: React.FC = () => {
               <View
                 style={[
                   styles.timelineRail,
-                  { backgroundColor: `${colors.gold}44` },
+                  { backgroundColor: `${bodyInkGold}44` },
                 ]}
               />
 
@@ -2377,12 +2580,12 @@ export const LifeDashboardScreen: React.FC = () => {
                       item.isChristmas
                         ? {
                             backgroundColor: colors.christmasRed,
-                            borderColor: colors.gold,
+                            borderColor: bodyInkGold,
                           }
                         : item.goalId
                           ? {
                               backgroundColor: 'transparent',
-                              borderColor: colors.gold,
+                              borderColor: bodyInkGold,
                             }
                           : {
                               backgroundColor: 'transparent',
@@ -2395,7 +2598,7 @@ export const LifeDashboardScreen: React.FC = () => {
                     <Text
                       style={[
                         styles.tlDateText,
-                        readableShadow,
+                        upcomingTextShadow,
                         {
                           color: item.isChristmas
                             ? bodyInkGold
@@ -2410,11 +2613,13 @@ export const LifeDashboardScreen: React.FC = () => {
                         style={[
                           styles.xmasBadge,
                           {
-                            borderColor: overAutumn3D
-                              ? 'rgba(255, 213, 132, 0.55)'
+                            borderColor: overSeasonal3D
+                              ? `${sceneAccent}88`
                               : `${colors.christmasRed}88`,
-                            backgroundColor: overAutumn3D
-                              ? 'rgba(20, 31, 27, 0.45)'
+                            backgroundColor: overSeasonal3D
+                              ? isWinter
+                                ? 'rgba(16, 28, 53, 0.42)'
+                                : 'rgba(20, 31, 27, 0.45)'
                               : 'transparent',
                           },
                         ]}
@@ -2422,10 +2627,10 @@ export const LifeDashboardScreen: React.FC = () => {
                         <Text
                           style={[
                             styles.xmasBadgeText,
-                            readableShadow,
+                            upcomingTextShadow,
                             {
-                              color: overAutumn3D
-                                ? '#FFD584'
+                              color: overSeasonal3D
+                                ? sceneAccent
                                 : colors.christmasRed,
                             },
                           ]}
@@ -2455,7 +2660,7 @@ export const LifeDashboardScreen: React.FC = () => {
                       <Text
                         style={[
                           styles.tlTitle,
-                          readableShadow,
+                          upcomingTextShadow,
                           { color: colors.textPrimary },
                         ]}
                       >
@@ -2464,7 +2669,7 @@ export const LifeDashboardScreen: React.FC = () => {
                       <Text
                         style={[
                           styles.tlSub,
-                          readableShadow,
+                          upcomingTextShadow,
                           { color: colors.textSecondary },
                         ]}
                       >
@@ -2477,7 +2682,7 @@ export const LifeDashboardScreen: React.FC = () => {
                         <Text
                           style={[
                             styles.tlTitle,
-                            readableShadow,
+                            upcomingTextShadow,
                             { color: bodyInkPrimary },
                           ]}
                         >
@@ -2486,7 +2691,7 @@ export const LifeDashboardScreen: React.FC = () => {
                         <Text
                           style={[
                             styles.tlSub,
-                            readableShadow,
+                            upcomingTextShadow,
                             { color: bodyInkSecondary },
                           ]}
                         >
@@ -2516,8 +2721,10 @@ export const LifeDashboardScreen: React.FC = () => {
                                   borderColor: bodyInkGold,
                                 }
                               : {
-                                  backgroundColor: overAutumn3D
-                                    ? 'rgba(20, 31, 27, 0.42)'
+                                  backgroundColor: overSeasonal3D
+                                    ? isWinter
+                                      ? 'rgba(16, 28, 53, 0.42)'
+                                      : 'rgba(20, 31, 27, 0.42)'
                                     : 'transparent',
                                   borderColor: bodyInkGold,
                                 },
@@ -2526,7 +2733,7 @@ export const LifeDashboardScreen: React.FC = () => {
                           <Text
                             style={[
                               styles.goalPillText,
-                              !item.goalDone && readableShadow,
+                              !item.goalDone && upcomingTextShadow,
                               {
                                 color: item.goalDone
                                   ? colors.accentText
@@ -2597,7 +2804,8 @@ export const LifeDashboardScreen: React.FC = () => {
                   | 'valentine'
                   | 'halloween'
                   | 'spring'
-                  | 'autumn',
+                  | 'autumn'
+                  | 'winter',
               })
             }
             options={[
@@ -2625,6 +2833,10 @@ export const LifeDashboardScreen: React.FC = () => {
                 value: 'autumn',
                 label: isVi ? 'Thu' : 'Fall',
               },
+              {
+                value: 'winter',
+                label: isVi ? 'Đông' : 'Winter',
+              },
             ]}
           />
 
@@ -2651,12 +2863,12 @@ export const LifeDashboardScreen: React.FC = () => {
             />
           </View>
 
-          {isAutumn || isSpring ? (
+          {isAutumn || isSpring || isWinter ? (
             <View style={styles.switchRow}>
               <Text style={[typography.body, { color: colors.textPrimary }]}>
                 {isVi
-                  ? 'Nền 3D trong suốt khi cuộn (Xuân / Thu)'
-                  : 'Transparent 3D scroll bg (Spring / Autumn)'}
+                  ? 'Nền 3D trong suốt khi cuộn (Xuân / Thu / Đông)'
+                  : 'Transparent 3D scroll bg (Spring / Fall / Winter)'}
               </Text>
               <AppSwitch
                 value={seasonal.transparentScrollBg ?? false}
@@ -2667,7 +2879,11 @@ export const LifeDashboardScreen: React.FC = () => {
 
           <View style={styles.switchRow}>
             <Text style={[typography.body, { color: colors.textPrimary }]}>
-              {isSpring
+              {isWinter
+                ? isVi
+                  ? 'Hiệu ứng tuyết rơi nhẹ'
+                  : 'Gentle snowfall'
+                : isSpring
                 ? isVi
                   ? 'Hiệu ứng cánh hoa anh đào rơi'
                   : 'Falling Cherry Blossoms'
@@ -3227,6 +3443,14 @@ const styles = StyleSheet.create({
     height: 54,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  springMoodHalo: {
+    position: 'absolute',
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1.5,
+    backgroundColor: 'rgba(232, 161, 188, 0.1)',
   },
   moodLabel: {
     fontSize: 11.5,

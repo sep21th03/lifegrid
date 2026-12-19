@@ -39,7 +39,17 @@ const LiquidGlassTabBar: React.FC<BottomTabBarProps> = ({
   descriptors,
   navigation,
 }) => {
-  const { colors, isDark } = useAppTheme();
+  const { colors, isDark, activeSeasonalTheme } = useAppTheme();
+  const isSpring = activeSeasonalTheme?.id === 'spring';
+  const isWinter = activeSeasonalTheme?.id === 'winter';
+  const isSeasonGlass = isSpring || isWinter;
+  const springGlassBase = isDark ? '#141B32' : '#183B35';
+  const winterGlassBase = isDark ? '#101C35' : '#285775';
+  const seasonGlassBase = isSpring ? springGlassBase : winterGlassBase;
+  const seasonAccent = isSpring ? '#E8A1BC' : '#B5DDF5';
+  const seasonBorder = isSpring
+    ? 'rgba(232, 161, 188, 0.4)'
+    : 'rgba(181, 221, 245, 0.42)';
   const insets = useSafeAreaInsets();
   const [barWidth, setBarWidth] = useState(0);
 
@@ -99,8 +109,12 @@ const LiquidGlassTabBar: React.FC<BottomTabBarProps> = ({
           styles.glassShell,
           {
             borderColor: isDark
-              ? 'rgba(255, 255, 255, 0.22)'
-              : 'rgba(255, 255, 255, 0.72)',
+              ? isSeasonGlass
+                ? seasonBorder
+                : 'rgba(255, 255, 255, 0.22)'
+              : isSeasonGlass
+                ? seasonBorder
+                : 'rgba(255, 255, 255, 0.72)',
             shadowColor: colors.shadowTint,
           },
         ]}
@@ -112,40 +126,40 @@ const LiquidGlassTabBar: React.FC<BottomTabBarProps> = ({
               <LinearGradient id="lgBase" x1="0%" y1="0%" x2="0%" y2="100%">
                 <Stop
                   offset="0%"
-                  stopColor={isDark ? colors.surfaceElevated : '#FFFFFF'}
-                  stopOpacity={isDark ? '0.62' : '0.72'}
+                  stopColor={isSeasonGlass ? seasonGlassBase : isDark ? colors.surfaceElevated : '#FFFFFF'}
+                  stopOpacity={isSeasonGlass ? (isDark ? '0.82' : '0.78') : isDark ? '0.62' : '0.72'}
                 />
                 <Stop
                   offset="48%"
-                  stopColor={isDark ? colors.background : colors.surface}
-                  stopOpacity={isDark ? '0.48' : '0.52'}
+                  stopColor={isSeasonGlass ? seasonGlassBase : isDark ? colors.background : colors.surface}
+                  stopOpacity={isSeasonGlass ? '0.84' : isDark ? '0.48' : '0.52'}
                 />
                 <Stop
                   offset="100%"
-                  stopColor={isDark ? colors.background : colors.background}
-                  stopOpacity={isDark ? '0.64' : '0.66'}
+                  stopColor={isSeasonGlass ? seasonGlassBase : colors.background}
+                  stopOpacity={isSeasonGlass ? '0.9' : isDark ? '0.64' : '0.66'}
                 />
               </LinearGradient>
               <LinearGradient id="lgSpecular" x1="0%" y1="0%" x2="100%" y2="100%">
                 <Stop
                   offset="0%"
                   stopColor="#FFFFFF"
-                  stopOpacity={isDark ? '0.24' : '0.65'}
+                  stopOpacity={isSeasonGlass ? (isDark ? '0.12' : '0.1') : isDark ? '0.24' : '0.65'}
                 />
                 <Stop
                   offset="38%"
                   stopColor="#FFFFFF"
-                  stopOpacity={isDark ? '0.04' : '0.16'}
+                  stopOpacity={isSeasonGlass ? '0.06' : isDark ? '0.04' : '0.16'}
                 />
                 <Stop
                   offset="75%"
                   stopColor={colors.gold}
-                  stopOpacity={isDark ? '0.06' : '0.08'}
+                  stopOpacity={isSeasonGlass ? '0.14' : isDark ? '0.06' : '0.08'}
                 />
                 <Stop
                   offset="100%"
                   stopColor="#FFFFFF"
-                  stopOpacity={isDark ? '0.14' : '0.42'}
+                  stopOpacity={isSeasonGlass ? '0.08' : isDark ? '0.14' : '0.42'}
                 />
               </LinearGradient>
               <LinearGradient id="lgTopRim" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -153,12 +167,12 @@ const LiquidGlassTabBar: React.FC<BottomTabBarProps> = ({
                 <Stop
                   offset="25%"
                   stopColor="#FFFFFF"
-                  stopOpacity={isDark ? '0.42' : '0.92'}
+                  stopOpacity={isSeasonGlass ? '0.34' : isDark ? '0.42' : '0.92'}
                 />
                 <Stop
                   offset="75%"
                   stopColor="#FFFFFF"
-                  stopOpacity={isDark ? '0.32' : '0.84'}
+                  stopOpacity={isSeasonGlass ? '0.28' : isDark ? '0.32' : '0.84'}
                 />
                 <Stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
               </LinearGradient>
@@ -177,12 +191,18 @@ const LiquidGlassTabBar: React.FC<BottomTabBarProps> = ({
               styles.activeLens,
               {
                 width: slotWidth,
-                backgroundColor: isDark
-                  ? 'rgba(255, 255, 255, 0.13)'
-                  : 'rgba(255, 255, 255, 0.68)',
-                borderColor: isDark
-                  ? `${colors.gold}52`
-                  : 'rgba(255, 255, 255, 0.92)',
+                backgroundColor: isSeasonGlass
+                  ? isSpring
+                    ? 'rgba(232, 161, 188, 0.22)'
+                    : 'rgba(181, 221, 245, 0.22)'
+                  : isDark
+                    ? 'rgba(255, 255, 255, 0.13)'
+                    : 'rgba(255, 255, 255, 0.68)',
+                borderColor: isSeasonGlass
+                  ? seasonBorder
+                  : isDark
+                    ? `${colors.gold}52`
+                    : 'rgba(255, 255, 255, 0.92)',
               },
               indicatorStyle,
             ]}
@@ -216,10 +236,14 @@ const LiquidGlassTabBar: React.FC<BottomTabBarProps> = ({
             };
 
             const tint = focused
-              ? colors.gold
+              ? isSeasonGlass
+                ? seasonAccent
+                : colors.gold
               : isDark
                 ? 'rgba(243, 235, 224, 0.72)'
-                : 'rgba(20, 31, 27, 0.68)';
+                : isSeasonGlass
+                  ? 'rgba(241, 246, 250, 0.82)'
+                  : 'rgba(20, 31, 27, 0.68)';
 
             return (
               <Pressable

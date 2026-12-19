@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">LifeGrid</string>
+    <string name="winter_wallpaper_label">Winter Frost Live Wallpaper</string>
+    <string name="winter_wallpaper_description">LifeGrid Winter Frost animated wallpaper</string>
+    <string name="widget_winter_scene_description">Snow-covered winter forest and lake</string>
+    <string name="widget_large_label">LifeGrid — Winter life</string>
+    <string name="widget_large_description">Age, days lived, yearly journey, and life progress with a winter scene.</string>
+    <string name="widget_wide_label">LifeGrid — Winter overview</string>
+    <string name="widget_wide_description">Winter scene with your age and life-day statistics.</string>
+    <string name="widget_age_label">LifeGrid — Age</string>
+    <string name="widget_age_description">Your current age over a winter scene.</string>
+    <string name="widget_metrics_label">LifeGrid — Life metrics</string>
+    <string name="widget_metrics_description">Days lived and progress through the year.</string>
 </resources>
